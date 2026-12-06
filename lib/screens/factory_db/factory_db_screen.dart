@@ -313,7 +313,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _categories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final category = _categories[index];
           final selected = _selectedCategory == category;
@@ -373,7 +373,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                             child: Image.network(
                               item.imageUrl!,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => Icon(
+                              errorBuilder: (_, _, __) => Icon(
                                 item.fallbackIcon,
                                 color: _accent,
                                 size: 42,
@@ -491,7 +491,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                               child: Image.network(
                                 item.imageUrl!,
                                 fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => Icon(
+                                errorBuilder: (_, _, __) => Icon(
                                   item.fallbackIcon,
                                   color: _accent,
                                   size: 38,
