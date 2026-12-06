@@ -373,7 +373,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                             child: Image.network(
                               item.imageUrl!,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, _, __) => Icon(
+                              errorBuilder: (_, _, _) => Icon(
                                 item.fallbackIcon,
                                 color: _accent,
                                 size: 42,
@@ -491,7 +491,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                               child: Image.network(
                                 item.imageUrl!,
                                 fit: BoxFit.contain,
-                                errorBuilder: (_, _, __) => Icon(
+                                errorBuilder: (_, _, _) => Icon(
                                   item.fallbackIcon,
                                   color: _accent,
                                   size: 38,
