@@ -5,6 +5,19 @@ import 'package:image_picker/image_picker.dart';
 
 import 'tracker_screen.dart';
 
+class _ScreenshotEntry {
+  const _ScreenshotEntry.remote(this.source) : file = null;
+  const _ScreenshotEntry.local(XFile image)
+      : source = null,
+        file = image;
+
+  final String? source;
+  final XFile? file;
+
+  bool get isRemote => source != null;
+  String get path => source ?? file!.path;
+}
+
 class BlueprintUploadScreen extends StatefulWidget {
   const BlueprintUploadScreen({super.key, this.blueprint});
 
@@ -27,8 +40,8 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
   final _picker = ImagePicker();
 
   String _selectedArea = 'Main PAC';
-  final List<XFile> _screenshots = [];
-  final List<String> _remoteScreenshots = [];
+  // A single ordered list preserves the original order of remote and local images.
+  final List<_ScreenshotEntry> _screenshots = [];
   bool _isSubmitting = false;
 
   @override
@@ -40,14 +53,12 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       _descriptionController.text = blueprint.description;
       _codeController.text = blueprint.blueprintCode ?? '';
       _selectedArea = blueprint.area;
-      _remoteScreenshots.addAll(
-        blueprint.screenshots.where(
-          (path) => path.startsWith('http://') || path.startsWith('https://'),
-        ),
-      );
-      _screenshots.addAll(blueprint.screenshots
-          .where((path) => !path.startsWith('http://') && !path.startsWith('https://'))
-          .map((path) => XFile(path)));
+      _screenshots.addAll(blueprint.screenshots.map((path) {
+        final isRemote = path.startsWith('http://') || path.startsWith('https://');
+        return isRemote
+            ? _ScreenshotEntry.remote(path)
+            : _ScreenshotEntry.local(XFile(path));
+      }));
     }
   }
 
@@ -60,7 +71,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
   }
 
   Future<void> _chooseScreenshots() async {
-    final remaining = 10 - _screenshots.length - _remoteScreenshots.length;
+    final remaining = 10 - _screenshots.length;
     if (remaining <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You can upload up to 10 photos.')),
@@ -73,7 +84,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       limit: remaining,
     );
     if (images.isNotEmpty && mounted) {
-      setState(() => _screenshots.addAll(images.take(remaining)));
+      setState(() => _screenshots.addAll(images.take(remaining).map(_ScreenshotEntry.local)));
     }
   }
 
@@ -83,7 +94,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    if (_screenshots.isEmpty && _remoteScreenshots.isEmpty) {
+    if (_screenshots.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please add a factory screenshot.')),
       );
@@ -100,13 +111,8 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       materials: const [],
       description: _descriptionController.text.trim(),
       blueprintCode: _codeController.text.trim(),
-      screenshotUrl: _remoteScreenshots.isNotEmpty
-          ? _remoteScreenshots.first
-          : _screenshots.first.path,
-      screenshotUrls: [
-        ..._remoteScreenshots,
-        ..._screenshots.map((image) => image.path),
-      ],
+      screenshotUrl: _screenshots.first.path,
+      screenshotUrls: _screenshots.map((image) => image.path).toList(),
     );
     Navigator.of(context).pop(blueprint);
   }
@@ -282,7 +288,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-          onTap: _screenshots.length + _remoteScreenshots.length >= 10
+          onTap: _screenshots.length >= 10
               ? null
               : _chooseScreenshots,
           borderRadius: BorderRadius.circular(12),
@@ -300,13 +306,13 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
                 const Icon(Icons.add_photo_alternate_outlined, color: _accent, size: 30),
                 const SizedBox(height: 7),
                 Text(
-                  _screenshots.length + _remoteScreenshots.length >= 10
+                  _screenshots.length >= 10
                       ? 'Maximum 10 photos reached'
                       : 'Choose factory screenshots',
                   style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
-                Text('${_screenshots.length + _remoteScreenshots.length}/10 photos selected · You can select multiple images',
+                Text('${_screenshots.length}/10 photos selected · You can select multiple images',
                   style: const TextStyle(color: _muted, fontSize: 9)),
               ],
             ),
@@ -317,23 +323,22 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: _remoteScreenshots.length + _screenshots.length,
+            itemCount: _screenshots.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
             ),
             itemBuilder: (context, index) {
-              final isRemote = index < _remoteScreenshots.length;
-              final localIndex = index - _remoteScreenshots.length;
+              final screenshot = _screenshots[index];
               return Stack(
                 fit: StackFit.expand,
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(9),
-                    child: isRemote
+                    child: screenshot.isRemote
                         ? Image.network(
-                            _remoteScreenshots[index],
+                            screenshot.path,
                             fit: BoxFit.cover,
                             errorBuilder: (_, _, _) => Container(
                               color: _surface,
@@ -341,21 +346,19 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
                             ),
                           )
                         : Image.file(
-                            File(_screenshots[localIndex].path),
+                            File(screenshot.path),
                             fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              color: _surface,
+                              child: const Icon(Icons.broken_image_outlined, color: _muted),
+                            ),
                           ),
                   ),
                   Positioned(
                     top: 4,
                     right: 4,
                     child: InkWell(
-                      onTap: () => setState(() {
-                        if (isRemote) {
-                          _remoteScreenshots.removeAt(index);
-                        } else {
-                          _removeScreenshot(localIndex);
-                        }
-                      }),
+                      onTap: () => _removeScreenshot(index),
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: const BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
