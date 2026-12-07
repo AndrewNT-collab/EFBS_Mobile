@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'blueprint_detail_screen.dart';
+
 /// Presentation model for Tracker entries. Replace the preview records with
 /// API data when the EFBS backend is connected.
 class TrackerBlueprint {
@@ -605,99 +607,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
   }
 
   void _showBlueprintDetails(TrackerBlueprint blueprint) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: _surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: _muted.withValues(alpha: 0.45),
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'BLUEPRINT DETAIL',
-                style: TextStyle(color: _accent, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1.2),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                blueprint.outputName,
-                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 18),
-              _detailRow('Production area', blueprint.area, Icons.location_on_outlined),
-              _detailRow('Machine', blueprint.machine, Icons.precision_manufacturing_outlined),
-              _detailRow('Craft time', blueprint.craftTime, Icons.timer_outlined),
-              const SizedBox(height: 18),
-              const Text(
-                'REQUIRED MATERIALS',
-                style: TextStyle(color: _muted, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1),
-              ),
-              const SizedBox(height: 9),
-              ...blueprint.materials.map(
-                (material) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.circle, color: _accent, size: 6),
-                      const SizedBox(width: 9),
-                      Text(material, style: const TextStyle(color: Colors.white, fontSize: 11)),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'DESCRIPTION',
-                style: TextStyle(color: _muted, fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1),
-              ),
-              const SizedBox(height: 7),
-              Text(blueprint.description, style: const TextStyle(color: Colors.white70, fontSize: 11, height: 1.5)),
-              const SizedBox(height: 14),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: _raised,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: const Text(
-                  'Preview content only — blueprint detail will be provided by the backend.',
-                  style: TextStyle(color: _muted, fontSize: 9, height: 1.4),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _detailRow(String label, String value, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Icon(icon, color: _muted, size: 17),
-          const SizedBox(width: 10),
-          Expanded(child: Text(label, style: const TextStyle(color: _muted, fontSize: 10))),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
-        ],
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BlueprintDetailScreen(blueprint: blueprint),
       ),
     );
   }
