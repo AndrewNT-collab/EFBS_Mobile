@@ -133,56 +133,64 @@ class BlueprintDetailScreen extends StatelessWidget {
   }
 
   Widget _screenshotPreview(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(15),
-      onTap: blueprint.screenshotUrl == null
-          ? null
-          : () => _openScreenshot(context),
-      child: Container(
-        height: 230,
-        width: double.infinity,
+    final screenshots = blueprint.screenshots;
+    if (screenshots.isEmpty) {
+      return Container(
+        height: 180,
         decoration: BoxDecoration(
           color: _surface,
           borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: blueprint.screenshotUrl == null
-                  ? const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.image_outlined, color: _muted, size: 44),
-                        SizedBox(height: 10),
-                        Text(
-                          'Factory screenshot',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        Text(
-                          'Screenshot will be provided by the blueprint owner',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: _muted, fontSize: 9),
-                        ),
-                      ],
-                    )
-                  : _buildScreenshotImage(blueprint.screenshotUrl!),
-            ),
-            if (blueprint.screenshotUrl != null)
-              Positioned(
-                right: 12,
-                bottom: 12,
-                child: _actionPill(Icons.zoom_in_rounded, 'VIEW LARGER'),
+        child: const Center(
+          child: Text('No factory screenshot', style: TextStyle(color: _muted)),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 230,
+          child: PageView.builder(
+            itemCount: screenshots.length,
+            itemBuilder: (context, index) => InkWell(
+              onTap: () => _openScreenshot(context, index),
+              child: Container(
+                margin: const EdgeInsets.only(right: 8),
+                decoration: BoxDecoration(
+                  color: _surface,
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: _buildScreenshotImage(screenshots[index])),
+                    Positioned(
+                      right: 10,
+                      bottom: 10,
+                      child: _actionPill(Icons.zoom_in_rounded, 'VIEW LARGER'),
+                    ),
+                    Positioned(
+                      left: 10,
+                      top: 10,
+                      child: _actionPill(Icons.photo_outlined, '${index + 1}/${screenshots.length}'),
+                    ),
+                  ],
+                ),
               ),
-          ],
+            ),
+          ),
         ),
-      ),
+        if (screenshots.length > 1) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Swipe to view all ${screenshots.length} photos',
+            style: const TextStyle(color: _muted, fontSize: 9),
+          ),
+        ],
+      ],
     );
   }
 
@@ -230,7 +238,8 @@ class BlueprintDetailScreen extends StatelessWidget {
     );
   }
 
-  void _openScreenshot(BuildContext context) {
+  void _openScreenshot(BuildContext context, int index) {
+    final screenshots = blueprint.screenshots;
     showDialog<void>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.94),
@@ -242,10 +251,14 @@ class BlueprintDetailScreen extends StatelessWidget {
             SizedBox(
               height: MediaQuery.of(dialogContext).size.height * 0.8,
               width: double.infinity,
-              child: InteractiveViewer(
-                minScale: 1,
-                maxScale: 5,
-                child: _buildScreenshotImage(blueprint.screenshotUrl!),
+              child: PageView.builder(
+                controller: PageController(initialPage: index),
+                itemCount: screenshots.length,
+                itemBuilder: (_, photoIndex) => InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 5,
+                  child: _buildScreenshotImage(screenshots[photoIndex]),
+                ),
               ),
             ),
             Positioned(
