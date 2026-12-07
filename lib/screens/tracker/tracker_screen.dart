@@ -28,7 +28,7 @@ class TrackerBlueprint {
   final String description;
   final String? blueprintCode;
   final String? screenshotUrl;
-  final List<String> screenshotUrls;\n  final List<String> screenshotUrls;\n\n  List<String> get screenshots => screenshotUrls.isNotEmpty\n      ? screenshotUrls\n      : (screenshotUrl == null ? const [] : [screenshotUrl!]);
+  final List<String> screenshotUrls;\n\n  List<String> get screenshots => screenshotUrls.isNotEmpty\n      ? screenshotUrls\n      : (screenshotUrl == null ? const [] : [screenshotUrl!]);
 }
 
 class TrackerScreen extends StatefulWidget {
@@ -427,9 +427,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
   Widget _buildActiveCriteria() {
     final active = <String>[
       if (_searchController.text.trim().isNotEmpty)
-        'Name: \${_searchController.text.trim()}',
-      if (_selectedArea != 'All Areas') 'Area: \$_selectedArea',
-      if (_sortBy != 'Default') 'Sort: \$_sortBy',
+        'Name: ${_searchController.text.trim()}',
+      if (_selectedArea != 'All Areas') 'Area: $_selectedArea',
+      if (_sortBy != 'Default') 'Sort: $_sortBy',
     ];
 
     if (active.isEmpty) {
