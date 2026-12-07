@@ -178,7 +178,7 @@ class BlueprintDetailScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(node.icon, color: _accent, size: 21),
-          const Spacer(),
+          const SizedBox(height: 14),
           Text(
             node.title,
             maxLines: 2,
@@ -278,18 +278,37 @@ class BlueprintDetailScreen extends StatelessWidget {
           width: double.infinity,
           child: Stack(
             children: [
-              const Center(
-                child: Text(
-                  'Factory layout image is not available yet.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: _muted, fontSize: 12),
-                ),
-              ),
               Positioned.fill(
                 child: InteractiveViewer(
                   minScale: 1,
                   maxScale: 4,
-                  child: const SizedBox.expand(),
+                  child: Container(
+                    width: 620,
+                    height: 620,
+                    alignment: Alignment.center,
+                    color: _raised,
+                    child: const Padding(
+                      padding: EdgeInsets.all(28),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.image_outlined, color: _muted, size: 54),
+                          SizedBox(height: 14),
+                          Text(
+                            'Factory layout image is not available yet.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.white, fontSize: 13),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'This preview will be replaced by the image uploaded from Admin.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: _muted, fontSize: 10),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
               Positioned(
