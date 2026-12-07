@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'blueprint_detail_screen.dart';
@@ -52,7 +54,11 @@ class _TrackerScreenState extends State<TrackerScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedArea = 'All Areas';
   String _sortBy = 'Default';
+  int _selectedTab = 0;
   final List<TrackerBlueprint> _userBlueprints = [];
+  final Set<String> _likedBlueprints = {};
+  final Set<String> _savedBlueprints = {};
+  final Map<String, List<String>> _comments = {};
 
   // Clearly marked UI preview data; these are not live backend records.
   static const List<TrackerBlueprint> _previewBlueprints = [
@@ -109,7 +115,10 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
   List<TrackerBlueprint> get _visibleBlueprints {
     final query = _searchController.text.trim().toLowerCase();
-    final results = [..._previewBlueprints, ..._userBlueprints].where((blueprint) {
+    final source = _selectedTab == 0
+        ? [..._previewBlueprints, ..._userBlueprints]
+        : [..._userBlueprints];
+    final results = source.where((blueprint) {
       // PRD FR-SRC-01 specifies searching by blueprint/output name only.
       final matchesName =
           query.isEmpty || blueprint.outputName.toLowerCase().contains(query);
@@ -160,9 +169,13 @@ class _TrackerScreenState extends State<TrackerScreen> {
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   _buildHeader(),
-                  const SizedBox(height: 24),
-                  _buildIntro(),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 18),
+                  _buildTabs(),
+                  const SizedBox(height: 20),
+                  if (_selectedTab == 0) ...[
+                    _buildIntro(),
+                    const SizedBox(height: 14),
+                  ],
                   _buildUploadButton(),
                   const SizedBox(height: 20),
                   _buildSearch(),
@@ -177,7 +190,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                     children: [
                       const Expanded(
                         child: Text(
-                          'BLUEPRINT TRACKER',
+                          _selectedTab == 0 ? 'ALL BLUEPRINTS' : 'MY FACTORY',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -206,13 +219,52 @@ class _TrackerScreenState extends State<TrackerScreen> {
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-                sliver: SliverList.separated(
-                  itemCount: blueprints.length,
-                  itemBuilder: (context, index) =>
-                      _buildBlueprintCard(blueprints[index]),
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.76,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => _buildBlueprintCard(blueprints[index]),
+                    childCount: blueprints.length,
+                  ),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabs() {
+    return Row(
+      children: [
+        _tabButton('All Blueprints', 0),
+        const SizedBox(width: 24),
+        _tabButton('My Factory', 1),
+      ],
+    );
+  }
+
+  Widget _tabButton(String label, int index) {
+    final selected = _selectedTab == index;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _selectedTab = index),
+        child: Column(
+          children: [
+            Text(label, style: TextStyle(
+              color: selected ? _accent : _muted,
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+            )),
+            const SizedBox(height: 10),
+            Container(height: 3, decoration: BoxDecoration(
+              color: selected ? _accent : Colors.transparent,
+              borderRadius: BorderRadius.circular(3),
+            )),
           ],
         ),
       ),
@@ -543,91 +595,212 @@ class _TrackerScreenState extends State<TrackerScreen> {
   }
 
   Widget _buildBlueprintCard(TrackerBlueprint blueprint) {
+    final isMine = _userBlueprints.any((item) => item.id == blueprint.id);
+    final screenshots = blueprint.screenshots;
     return Material(
       color: _surface,
-      borderRadius: BorderRadius.circular(15),
+      borderRadius: BorderRadius.circular(13),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(15),
         onTap: () => _showBlueprintDetails(blueprint),
-        child: Container(
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
+                  if (screenshots.isNotEmpty)
+                    _cardImage(screenshots.first)
+                  else
+                    Container(
                       color: _raised,
-                      borderRadius: BorderRadius.circular(10),
+                      child: const Icon(Icons.factory_outlined, color: _accent, size: 42),
                     ),
-                    child: const Icon(Icons.account_tree_outlined, color: _accent, size: 20),
-                  ),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          blueprint.outputName,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          blueprint.area.toUpperCase(),
-                          style: const TextStyle(
-                            color: _accent,
-                            fontSize: 8,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
+                  Positioned(
+                    right: 5,
+                    top: 5,
+                    child: PopupMenuButton<String>(
+                      icon: const Icon(Icons.more_horiz, color: Colors.white),
+                      color: _raised,
+                      onSelected: (value) => _handleCardAction(value, blueprint, isMine),
+                      itemBuilder: (_) => [
+                        if (isMine) const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                        if (isMine) const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                        const PopupMenuItem(value: 'share', child: Text('Share')),
+                        PopupMenuItem(value: 'save', child: Text(
+                          _savedBlueprints.contains(blueprint.id) ? 'Remove saved' : 'Save',
+                        )),
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: _muted),
                 ],
               ),
-              const SizedBox(height: 14),
-              const Divider(height: 1, color: Color(0xFF343A3E)),
-              const SizedBox(height: 12),
-              Row(
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: _infoTile(Icons.precision_manufacturing_outlined, 'MACHINE', blueprint.machine)),
-                  const SizedBox(width: 12),
-                  Expanded(child: _infoTile(Icons.timer_outlined, 'CRAFT TIME', blueprint.craftTime)),
+                  Text(blueprint.outputName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 5),
+                  Row(children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      decoration: BoxDecoration(color: _raised, borderRadius: BorderRadius.circular(5)),
+                      child: Text(blueprint.area.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.bold)),
+                    ),
+                    const SizedBox(width: 5),
+                    const Expanded(child: Text('Factory Blueprint', maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: _muted, fontSize: 8))),
+                  ]),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    InkWell(
+                      onTap: () => setState(() {
+                        if (!_likedBlueprints.add(blueprint.id)) _likedBlueprints.remove(blueprint.id);
+                      }),
+                      child: Row(children: [
+                        Icon(_likedBlueprints.contains(blueprint.id) ? Icons.favorite : Icons.favorite_border,
+                          color: const Color(0xFFE98B91), size: 14),
+                        const SizedBox(width: 3),
+                        const Text('Like', style: TextStyle(color: Colors.white, fontSize: 9)),
+                      ]),
+                    ),
+                    const SizedBox(width: 10),
+                    InkWell(
+                      onTap: () => _openComments(blueprint),
+                      child: const Row(children: [
+                        Icon(Icons.chat_bubble_outline, color: Colors.white, size: 13),
+                        SizedBox(width: 3),
+                        Text('Comment', style: TextStyle(color: Colors.white, fontSize: 9)),
+                      ]),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      onPressed: () => setState(() {
+                        if (!_savedBlueprints.add(blueprint.id)) _savedBlueprints.remove(blueprint.id);
+                      }),
+                      icon: Icon(_savedBlueprints.contains(blueprint.id) ? Icons.bookmark : Icons.bookmark_border,
+                        color: _accent, size: 16),
+                    ),
+                  ]),
                 ],
               ),
-              const SizedBox(height: 13),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  'OPEN BLUEPRINT  →',
-                  style: const TextStyle(
-                    color: _accent,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.6,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  Widget _cardImage(String source) {
+    if (source.startsWith('http://') || source.startsWith('https://')) {
+      return Image.network(source, fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _imageFallback());
+    }
+    return Image.file(File(source), fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => _imageFallback());
+  }
+
+  Widget _imageFallback() => Container(
+    color: _raised,
+    child: const Icon(Icons.broken_image_outlined, color: _muted, size: 36),
+  );
+
+  Future<void> _handleCardAction(String action, TrackerBlueprint blueprint, bool isMine) async {
+    switch (action) {
+      case 'delete':
+        if (!isMine) return;
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: _raised,
+            title: const Text('Delete Blueprint?', style: TextStyle(color: Colors.white)),
+            content: const Text(
+              'Are you sure you want to delete this blueprint? This action cannot be undone.',
+              style: TextStyle(color: _muted),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel', style: TextStyle(color: _muted))),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB94C48)),
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: const Text('Delete'),
+              ),
+            ],
+          ),
+        );
+        if (confirmed == true && mounted) {
+          setState(() => _userBlueprints.removeWhere((item) => item.id == blueprint.id));
+        }
+        break;
+      case 'edit':
+        if (!isMine) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Edit form is the next part of this implementation.')),
+        );
+        break;
+      case 'save':
+        setState(() {
+          if (!_savedBlueprints.add(blueprint.id)) _savedBlueprints.remove(blueprint.id);
+        });
+        break;
+      case 'share':
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Sharing will be connected when blueprint links are available.')),
+        );
+        break;
+    }
+  }
+
+  Future<void> _openComments(TrackerBlueprint blueprint) async {
+    final controller = TextEditingController();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _surface,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.fromLTRB(18, 18, 18, MediaQuery.of(sheetContext).viewInsets.bottom + 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Comments', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            ...(_comments[blueprint.id] ?? const []).map((comment) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(comment, style: const TextStyle(color: Colors.white, fontSize: 12)),
+            )),
+            TextField(
+              controller: controller,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(hintText: 'Write a comment...', hintStyle: TextStyle(color: _muted)),
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                onPressed: () {
+                  final value = controller.text.trim();
+                  if (value.isNotEmpty) {
+                    setState(() => _comments.putIfAbsent(blueprint.id, () => []).add(value));
+                    Navigator.pop(sheetContext);
+                  }
+                },
+                child: const Text('Post comment'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
   }
 
   Widget _infoTile(IconData icon, String label, String value) {
