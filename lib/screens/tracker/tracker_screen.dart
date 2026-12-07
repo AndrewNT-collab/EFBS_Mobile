@@ -687,24 +687,47 @@ class _TrackerScreenState extends State<TrackerScreen> {
                   const SizedBox(height: 8),
                   Row(children: [
                     InkWell(
+                      borderRadius: BorderRadius.circular(8),
                       onTap: () => setState(() {
-                        if (!_likedBlueprints.add(blueprint.id)) _likedBlueprints.remove(blueprint.id);
+                        if (!_likedBlueprints.add(blueprint.id)) {
+                          _likedBlueprints.remove(blueprint.id);
+                        }
                       }),
-                      child: Row(children: [
-                        Icon(_likedBlueprints.contains(blueprint.id) ? Icons.favorite : Icons.favorite_border,
-                          color: const Color(0xFFE98B91), size: 15),
-                        const SizedBox(width: 3),
-                        const Text('Like', style: TextStyle(color: Colors.white, fontSize: 9)),
-                      ]),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(
+                            _likedBlueprints.contains(blueprint.id)
+                                ? Icons.favorite
+                                : Icons.favorite_border,
+                            color: const Color(0xFFE98B91),
+                            size: 15,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            _likedBlueprints.contains(blueprint.id) ? 'Liked' : 'Like',
+                            style: const TextStyle(color: Colors.white, fontSize: 9),
+                          ),
+                        ]),
+                      ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     InkWell(
+                      borderRadius: BorderRadius.circular(8),
                       onTap: () => _openComments(blueprint),
-                      child: const Row(children: [
-                        Icon(Icons.chat_bubble_outline, color: Colors.white, size: 13),
-                        SizedBox(width: 3),
-                        Text('Comment', style: TextStyle(color: Colors.white, fontSize: 9)),
-                      ]),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.chat_bubble_outline, color: Colors.white, size: 13),
+                          const SizedBox(width: 4),
+                          Text(
+                            (_comments[blueprint.id]?.length ?? 0) == 0
+                                ? 'Comment'
+                                : 'Comments ${_comments[blueprint.id]!.length}',
+                            style: const TextStyle(color: Colors.white, fontSize: 9),
+                          ),
+                        ]),
+                      ),
                     ),
                     const Spacer(),
                     IconButton(
@@ -767,7 +790,12 @@ class _TrackerScreenState extends State<TrackerScreen> {
           ),
         );
         if (confirmed == true && mounted) {
-          setState(() => _userBlueprints.removeWhere((item) => item.id == blueprint.id));
+          setState(() {
+            _userBlueprints.removeWhere((item) => item.id == blueprint.id);
+            _likedBlueprints.remove(blueprint.id);
+            _savedBlueprints.remove(blueprint.id);
+            _comments.remove(blueprint.id);
+          });
         }
         break;
       case 'edit':
