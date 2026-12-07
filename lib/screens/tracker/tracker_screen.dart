@@ -30,7 +30,9 @@ class TrackerBlueprint {
   final String? screenshotUrl;
   final List<String> screenshotUrls;
 
-  List<String> get screenshots => screenshotUrls.isNotEmpty\n      ? screenshotUrls\n      : (screenshotUrl == null ? const [] : [screenshotUrl!]);
+  List<String> get screenshots => screenshotUrls.isNotEmpty
+      ? screenshotUrls
+      : (screenshotUrl == null ? const [] : [screenshotUrl!]);
 }
 
 class TrackerScreen extends StatefulWidget {
