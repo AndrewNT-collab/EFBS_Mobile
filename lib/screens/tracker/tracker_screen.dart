@@ -626,11 +626,8 @@ class _TrackerScreenState extends State<TrackerScreen> {
                       onSelected: (value) => _handleCardAction(value, blueprint, isMine),
                       itemBuilder: (_) => [
                         if (isMine) const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                        if (isMine) const PopupMenuItem(value: 'delete', child: Text('Delete')),
                         const PopupMenuItem(value: 'share', child: Text('Share')),
-                        PopupMenuItem(value: 'save', child: Text(
-                          _savedBlueprints.contains(blueprint.id) ? 'Remove saved' : 'Save',
-                        )),
+                        if (isMine) const PopupMenuItem(value: 'delete', child: Text('Delete')),
                       ],
                     ),
                   ),
