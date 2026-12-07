@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+
+import 'factory_db_screen.dart';
+
+class FactoryItemDetailScreen extends StatelessWidget {
+  const FactoryItemDetailScreen({super.key, required this.item});
+
+  final FactoryItem item;
+
+  static const Color _background = Color(0xFF101214);
+  static const Color _surface = Color(0xFF1B1F22);
+  static const Color _raised = Color(0xFF252B2F);
+  static const Color _accent = Color(0xFFF2C94C);
+  static const Color _muted = Color(0xFF9CA3A8);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _background,
+      appBar: AppBar(
+        backgroundColor: _background,
+        foregroundColor: Colors.white,
+        title: const Text('Factory DB Detail'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+        children: [
+          _itemHeader(),
+          const SizedBox(height: 24),
+          _sectionTitle('BLUEPRINT TREE', 'In-game production requirements'),
+          const SizedBox(height: 12),
+          _treePlaceholder(),
+          const SizedBox(height: 24),
+          _sectionTitle('ITEM INFORMATION', 'Reference information'),
+          const SizedBox(height: 12),
+          _informationPanel(),
+        ],
+      ),
+    );
+  }
+
+  Widget _itemHeader() {
+    return Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: _accent.withValues(alpha: 0.18)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 88,
+            height: 88,
+            decoration: BoxDecoration(
+              color: _raised,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: item.imageUrl == null
+                ? Icon(item.fallbackIcon, color: _accent, size: 40)
+                : Image.network(
+                    item.imageUrl!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => Icon(
+                      item.fallbackIcon,
+                      color: _accent,
+                      size: 40,
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.category.toUpperCase(),
+                  style: const TextStyle(
+                    color: _accent,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  item.name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title, String subtitle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(subtitle, style: const TextStyle(color: _muted, fontSize: 9)),
+      ],
+    );
+  }
+
+  Widget _treePlaceholder() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      child: const Column(
+        children: [
+          Icon(Icons.account_tree_outlined, color: _accent, size: 34),
+          SizedBox(height: 10),
+          Text(
+            'Production tree will appear here',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'The tree is maintained by Admin based on the actual in-game recipe. It can contain multiple material branches that merge into one final product.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: _muted, fontSize: 9, height: 1.5),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _informationPanel() {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'DESCRIPTION',
+            style: TextStyle(
+              color: _accent,
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            item.description,
+            style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.5),
+          ),
+          const SizedBox(height: 18),
+          const Divider(color: Color(0xFF343A3E)),
+          const SizedBox(height: 10),
+          const Text(
+            'SOURCE',
+            style: TextStyle(
+              color: _accent,
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(item.source, style: const TextStyle(color: Colors.white, fontSize: 10)),
+        ],
+      ),
+    );
+  }
+}
