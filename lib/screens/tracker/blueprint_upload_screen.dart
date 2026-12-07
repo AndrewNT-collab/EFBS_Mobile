@@ -28,6 +28,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
 
   String _selectedArea = 'Main PAC';
   final List<XFile> _screenshots = [];
+  final List<String> _remoteScreenshots = [];
   bool _isSubmitting = false;
 
   @override
@@ -39,8 +40,13 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       _descriptionController.text = blueprint.description;
       _codeController.text = blueprint.blueprintCode ?? '';
       _selectedArea = blueprint.area;
+      _remoteScreenshots.addAll(
+        blueprint.screenshots.where(
+          (path) => path.startsWith('http://') || path.startsWith('https://'),
+        ),
+      );
       _screenshots.addAll(blueprint.screenshots
-          .where((path) => !path.startsWith('http'))
+          .where((path) => !path.startsWith('http://') && !path.startsWith('https://'))
           .map((path) => XFile(path)));
     }
   }
@@ -54,7 +60,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
   }
 
   Future<void> _chooseScreenshots() async {
-    final remaining = 10 - _screenshots.length;
+    final remaining = 10 - _screenshots.length - _remoteScreenshots.length;
     if (remaining <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You can upload up to 10 photos.')),
@@ -77,7 +83,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    if (_screenshots.isEmpty) {
+    if (_screenshots.isEmpty && _remoteScreenshots.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please add a factory screenshot.')),
       );
@@ -94,8 +100,13 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       materials: const [],
       description: _descriptionController.text.trim(),
       blueprintCode: _codeController.text.trim(),
-      screenshotUrl: _screenshots.first.path,
-      screenshotUrls: _screenshots.map((image) => image.path).toList(),
+      screenshotUrl: _remoteScreenshots.isNotEmpty
+          ? _remoteScreenshots.first
+          : _screenshots.first.path,
+      screenshotUrls: [
+        ..._remoteScreenshots,
+        ..._screenshots.map((image) => image.path),
+      ],
     );
     Navigator.of(context).pop(blueprint);
   }
@@ -271,7 +282,9 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-          onTap: _screenshots.length >= 10 ? null : _chooseScreenshots,
+          onTap: _screenshots.length + _remoteScreenshots.length >= 10
+              ? null
+              : _chooseScreenshots,
           borderRadius: BorderRadius.circular(12),
           child: Container(
             height: 112,
@@ -287,11 +300,13 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
                 const Icon(Icons.add_photo_alternate_outlined, color: _accent, size: 30),
                 const SizedBox(height: 7),
                 Text(
-                  _screenshots.length >= 10 ? 'Maximum 10 photos reached' : 'Choose factory screenshots',
+                  _screenshots.length + _remoteScreenshots.length >= 10
+                      ? 'Maximum 10 photos reached'
+                      : 'Choose factory screenshots',
                   style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
-                Text('${_screenshots.length}/10 photos selected · You can select multiple images',
+                Text('${_screenshots.length + _remoteScreenshots.length}/10 photos selected · You can select multiple images',
                   style: const TextStyle(color: _muted, fontSize: 9)),
               ],
             ),
@@ -302,42 +317,64 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: _screenshots.length,
+            itemCount: _remoteScreenshots.length + _screenshots.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
             ),
-            itemBuilder: (context, index) => Stack(
-              fit: StackFit.expand,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(9),
-                  child: Image.file(File(_screenshots[index].path), fit: BoxFit.cover),
-                ),
-                Positioned(
-                  top: 4,
-                  right: 4,
-                  child: InkWell(
-                    onTap: () => _removeScreenshot(index),
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
-                      child: const Icon(Icons.close, color: Colors.white, size: 14),
+            itemBuilder: (context, index) {
+              final isRemote = index < _remoteScreenshots.length;
+              final localIndex = index - _remoteScreenshots.length;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: isRemote
+                        ? Image.network(
+                            _remoteScreenshots[index],
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Container(
+                              color: _surface,
+                              child: const Icon(Icons.broken_image_outlined, color: _muted),
+                            ),
+                          )
+                        : Image.file(
+                            File(_screenshots[localIndex].path),
+                            fit: BoxFit.cover,
+                          ),
+                  ),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: InkWell(
+                      onTap: () => setState(() {
+                        if (isRemote) {
+                          _remoteScreenshots.removeAt(index);
+                        } else {
+                          _removeScreenshot(localIndex);
+                        }
+                      }),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
+                        child: const Icon(Icons.close, color: Colors.white, size: 14),
+                      ),
                     ),
                   ),
-                ),
-                Positioned(
-                  left: 5,
-                  bottom: 5,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                    decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(5)),
-                    child: Text('${index + 1}', style: const TextStyle(color: Colors.white, fontSize: 9)),
+                  Positioned(
+                    left: 5,
+                    bottom: 5,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(5)),
+                      child: Text('${index + 1}', style: const TextStyle(color: Colors.white, fontSize: 9)),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              );
+            },
           ),
         ],
       ],
