@@ -15,7 +15,6 @@ class BlueprintUploadScreen extends StatefulWidget {
 class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
   static const Color _background = Color(0xFF101214);
   static const Color _surface = Color(0xFF1B1F22);
-  static const Color _raised = Color(0xFF252B2F);
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
@@ -103,7 +102,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
             _label('PRODUCTION AREA', required: true),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _selectedArea,
+              initialValue: _selectedArea,
               dropdownColor: _surface,
               style: const TextStyle(color: Colors.white, fontSize: 12),
               decoration: _decoration('Select production area'),
