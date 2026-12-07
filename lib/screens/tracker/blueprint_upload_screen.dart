@@ -6,7 +6,9 @@ import 'package:image_picker/image_picker.dart';
 import 'tracker_screen.dart';
 
 class BlueprintUploadScreen extends StatefulWidget {
-  const BlueprintUploadScreen({super.key});
+  const BlueprintUploadScreen({super.key, this.blueprint});
+
+  final TrackerBlueprint? blueprint;
 
   @override
   State<BlueprintUploadScreen> createState() => _BlueprintUploadScreenState();
@@ -27,6 +29,21 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
   String _selectedArea = 'Main PAC';
   final List<XFile> _screenshots = [];
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final blueprint = widget.blueprint;
+    if (blueprint != null) {
+      _nameController.text = blueprint.outputName;
+      _descriptionController.text = blueprint.description;
+      _codeController.text = blueprint.blueprintCode ?? '';
+      _selectedArea = blueprint.area;
+      _screenshots.addAll(blueprint.screenshots
+          .where((path) => !path.startsWith('http'))
+          .map((path) => XFile(path)));
+    }
+  }
 
   @override
   void dispose() {
@@ -69,7 +86,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
 
     setState(() => _isSubmitting = true);
     final blueprint = TrackerBlueprint(
-      id: 'local-${DateTime.now().microsecondsSinceEpoch}',
+      id: widget.blueprint?.id ?? 'local-${DateTime.now().microsecondsSinceEpoch}',
       outputName: _nameController.text.trim(),
       area: _selectedArea,
       machine: 'Not specified',
@@ -90,7 +107,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       appBar: AppBar(
         backgroundColor: _background,
         foregroundColor: Colors.white,
-        title: const Text('Upload Blueprint'),
+        title: Text(widget.blueprint == null ? 'Upload Blueprint' : 'Edit Blueprint'),
       ),
       body: Form(
         key: _formKey,
@@ -170,9 +187,9 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
                     borderRadius: BorderRadius.circular(11),
                   ),
                 ),
-                icon: const Icon(Icons.cloud_upload_outlined, size: 18),
-                label: const Text(
-                  'SUBMIT BLUEPRINT',
+                icon: Icon(widget.blueprint == null ? Icons.cloud_upload_outlined : Icons.save_outlined, size: 18),
+                label: Text(
+                  widget.blueprint == null ? 'SUBMIT BLUEPRINT' : 'SAVE CHANGES',
                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
                 ),
               ),
