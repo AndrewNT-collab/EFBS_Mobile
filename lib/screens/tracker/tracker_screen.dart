@@ -188,7 +188,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                   const SizedBox(height: 18),
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           _selectedTab == 0 ? 'ALL BLUEPRINTS' : 'MY FACTORY',
                           style: TextStyle(
@@ -809,29 +809,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
     controller.dispose();
   }
 
-  Widget _infoTile(IconData icon, String label, String value) {
-    return Row(
-      children: [
-        Icon(icon, color: _muted, size: 15),
-        const SizedBox(width: 7),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: const TextStyle(color: _muted, fontSize: 7, letterSpacing: 0.6)),
-              const SizedBox(height: 3),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+
 
   void _showBlueprintDetails(TrackerBlueprint blueprint) {
     Navigator.of(context).push(
