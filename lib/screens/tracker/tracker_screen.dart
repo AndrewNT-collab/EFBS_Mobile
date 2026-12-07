@@ -16,6 +16,7 @@ class TrackerBlueprint {
     required this.description,
     this.blueprintCode,
     this.screenshotUrl,
+    this.screenshotUrls = const [],
   });
 
   final String id;
@@ -26,7 +27,8 @@ class TrackerBlueprint {
   final List<String> materials;
   final String description;
   final String? blueprintCode;
-  final String? screenshotUrl;\n  final List<String> screenshotUrls;\n\n  List<String> get screenshots => screenshotUrls.isNotEmpty\n      ? screenshotUrls\n      : (screenshotUrl == null ? const [] : [screenshotUrl!]);
+  final String? screenshotUrl;
+  final List<String> screenshotUrls;\n  final List<String> screenshotUrls;\n\n  List<String> get screenshots => screenshotUrls.isNotEmpty\n      ? screenshotUrls\n      : (screenshotUrl == null ? const [] : [screenshotUrl!]);
 }
 
 class TrackerScreen extends StatefulWidget {
