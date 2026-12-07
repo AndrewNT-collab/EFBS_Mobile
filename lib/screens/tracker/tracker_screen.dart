@@ -834,18 +834,13 @@ class _TrackerScreenState extends State<TrackerScreen> {
         return StatefulBuilder(
           builder: (sheetContext, refreshSheet) {
             final comments = _comments[blueprint.id] ?? const <String>[];
-            final media = MediaQuery.of(sheetContext);
-            final keyboardInset = media.viewInsets.bottom;
-            final availableHeight = media.size.height - keyboardInset;
-            final sheetHeight = availableHeight
-                .clamp(220.0, media.size.height * 0.72)
-                .toDouble();
+            final keyboardInset = MediaQuery.of(sheetContext).viewInsets.bottom;
             return AnimatedPadding(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
               padding: EdgeInsets.only(bottom: keyboardInset),
-              child: SizedBox(
-                height: sheetHeight,
+              child: FractionallySizedBox(
+                heightFactor: 0.72,
                 child: Column(
                   children: [
                     const SizedBox(height: 10),
