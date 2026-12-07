@@ -14,7 +14,7 @@ class BlueprintDetailScreen extends StatelessWidget {
   static const Color _surface = Color(0xFF1B1F22);
   static const Color _raised = Color(0xFF252B2F);
   static const Color _accent = Color(0xFFF2C94C);
-  static const Color _muted = Color(0xFF9CA3A8);
+  static const Color _muted = Color(0xFF9CA3A8);\n\n  List<String> get _screenshots => blueprint.screenshotUrls.isNotEmpty\n      ? blueprint.screenshotUrls\n      : (blueprint.screenshotUrl == null ? [] : [blueprint.screenshotUrl!]);
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +38,7 @@ class BlueprintDetailScreen extends StatelessWidget {
           const SizedBox(height: 24),
           _sectionTitle('FACTORY BLUEPRINT', 'Factory layout screenshot'),
           const SizedBox(height: 12),
-          _screenshotPreview(context),
+          _screenshotGallery(context),
           const SizedBox(height: 24),
           _sectionTitle('BLUEPRINT CODE', 'Copy the code to use it in-game'),
           const SizedBox(height: 12),
@@ -132,51 +132,45 @@ class BlueprintDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _screenshotPreview(BuildContext context) {
-    final screenshots = blueprint.screenshots;
+  Widget _screenshotGallery(BuildContext context) {
+    final screenshots = _screenshots;
     if (screenshots.isEmpty) {
       return Container(
         height: 180,
-        decoration: BoxDecoration(
-          color: _surface,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: const Center(
-          child: Text('No factory screenshot', style: TextStyle(color: _muted)),
-        ),
+        decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(15)),
+        child: const Center(child: Text('No factory screenshots available', style: TextStyle(color: _muted, fontSize: 10))),
       );
     }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          height: 230,
-          child: PageView.builder(
+          height: 210,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
             itemCount: screenshots.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (context, index) => InkWell(
               onTap: () => _openScreenshot(context, index),
+              borderRadius: BorderRadius.circular(13),
               child: Container(
-                margin: const EdgeInsets.only(right: 8),
+                width: 280,
                 decoration: BoxDecoration(
                   color: _surface,
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(13),
                   border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Positioned.fill(child: _buildScreenshotImage(screenshots[index])),
+                    _buildScreenshotImage(screenshots[index]),
                     Positioned(
-                      right: 10,
-                      bottom: 10,
-                      child: _actionPill(Icons.zoom_in_rounded, 'VIEW LARGER'),
+                      left: 9,
+                      top: 9,
+                      child: _actionPill(Icons.photo_outlined, 'PHOTO ${index + 1}/${screenshots.length}'),
                     ),
-                    Positioned(
-                      left: 10,
-                      top: 10,
-                      child: _actionPill(Icons.photo_outlined, '${index + 1}/${screenshots.length}'),
-                    ),
+                    Positioned(right: 9, bottom: 9, child: _actionPill(Icons.zoom_in_rounded, 'VIEW LARGER')),
                   ],
                 ),
               ),
@@ -184,11 +178,8 @@ class BlueprintDetailScreen extends StatelessWidget {
           ),
         ),
         if (screenshots.length > 1) ...[
-          const SizedBox(height: 8),
-          Text(
-            'Swipe to view all ${screenshots.length} photos',
-            style: const TextStyle(color: _muted, fontSize: 9),
-          ),
+          const SizedBox(height: 7),
+          const Text('Swipe to view all screenshots', style: TextStyle(color: _muted, fontSize: 9)),
         ],
       ],
     );
