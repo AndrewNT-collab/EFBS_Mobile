@@ -28,6 +28,10 @@ class BlueprintDetailScreen extends StatelessWidget {
         children: [
           _header(),
           const SizedBox(height: 22),
+          _sectionTitle('DESCRIPTION', 'About this blueprint'),
+          const SizedBox(height: 12),
+          _descriptionPanel(),
+          const SizedBox(height: 24),
           _sectionTitle('FACTORY BLUEPRINT', 'Factory layout screenshot'),
           const SizedBox(height: 12),
           _screenshotPreview(context),
@@ -99,6 +103,31 @@ class BlueprintDetailScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(subtitle, style: const TextStyle(color: _muted, fontSize: 9)),
       ],
+    );
+  }
+
+  Widget _descriptionPanel() {
+    final description = blueprint.description.trim();
+    final hasDescription = description.isNotEmpty;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      child: Text(
+        hasDescription
+            ? description
+            : 'No description has been added for this blueprint yet.',
+        style: TextStyle(
+          color: hasDescription ? Colors.white : _muted,
+          fontSize: 11,
+          height: 1.55,
+        ),
+      ),
     );
   }
 
