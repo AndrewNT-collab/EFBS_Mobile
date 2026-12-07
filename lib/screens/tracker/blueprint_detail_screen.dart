@@ -38,6 +38,10 @@ class BlueprintDetailScreen extends StatelessWidget {
             _descriptionPanel(),
           ],
           const SizedBox(height: 24),
+          _sectionTitle('PRODUCTION DETAILS', 'Machine, craft time and required materials'),
+          const SizedBox(height: 12),
+          _productionDetailsPanel(),
+          const SizedBox(height: 24),
           _sectionTitle('FACTORY BLUEPRINT', 'Factory layout screenshot'),
           const SizedBox(height: 12),
           _screenshotGallery(context),
@@ -131,6 +135,82 @@ class BlueprintDetailScreen extends StatelessWidget {
           height: 1.55,
         ),
       ),
+    );
+  }
+
+  Widget _productionDetailsPanel() {
+    final machine = blueprint.machine.trim();
+    final craftTime = blueprint.craftTime.trim();
+    final materials = blueprint.materials
+        .map((material) => material.trim())
+        .where((material) => material.isNotEmpty)
+        .toList();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _detailRow(
+            Icons.precision_manufacturing_outlined,
+            'MACHINE',
+            machine.isEmpty ? 'Not specified' : machine,
+          ),
+          const SizedBox(height: 14),
+          _detailRow(
+            Icons.schedule_rounded,
+            'CRAFT TIME',
+            craftTime.isEmpty ? 'Not specified' : craftTime,
+          ),
+          const SizedBox(height: 14),
+          _detailRow(
+            Icons.inventory_2_outlined,
+            'MATERIALS',
+            materials.isEmpty ? 'Not specified' : materials.join(' • '),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detailRow(IconData icon, String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, color: _accent, size: 17),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  color: _muted,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  height: 1.45,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
