@@ -36,7 +36,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
     super.dispose();
   }
 
-  Future<void> _chooseScreenshot() async {
+  Future<void> _chooseScreenshots() async {
     final remaining = 10 - _screenshots.length;
     if (remaining <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
