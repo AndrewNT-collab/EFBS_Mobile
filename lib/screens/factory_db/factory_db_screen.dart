@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'factory_item_detail_screen.dart';
+
 /// Temporary presentation model. Item data and image URLs will later come
 /// from the verified Endfield item data source/API.
 class FactoryItem {
@@ -449,130 +451,10 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
   }
 
   void _showItemDetails(FactoryItem item) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: _surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FactoryItemDetailScreen(item: item),
       ),
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: _muted.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Container(
-                      width: 82,
-                      height: 82,
-                      decoration: BoxDecoration(
-                        color: _raised,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: item.imageUrl == null
-                          ? Icon(item.fallbackIcon, color: _accent, size: 38)
-                          : ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: Image.network(
-                                item.imageUrl!,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, _, _) => Icon(
-                                  item.fallbackIcon,
-                                  color: _accent,
-                                  size: 38,
-                                ),
-                              ),
-                            ),
-                    ),
-                    const SizedBox(width: 15),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.category.toUpperCase(),
-                            style: const TextStyle(
-                              color: _accent,
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                          const SizedBox(height: 7),
-                          Text(
-                            item.name,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 22),
-                const Text(
-                  'DESCRIPTION',
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  item.description,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const Divider(color: Color(0xFF343A3E)),
-                const SizedBox(height: 10),
-                const Text(
-                  'SOURCE',
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
-                  ),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  item.source,
-                  style: const TextStyle(color: _accent, fontSize: 11),
-                ),
-                const SizedBox(height: 4),
-                const SelectableText(
-                  'https://game8.co/games/Arknights-Endfield/archives/584836',
-                  style: TextStyle(color: _muted, fontSize: 9),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }
