@@ -25,7 +25,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
   final _picker = ImagePicker();
 
   String _selectedArea = 'Main PAC';
-  XFile? _screenshot;
+  final List<XFile> _screenshots = [];
   bool _isSubmitting = false;
 
   @override
@@ -37,19 +37,30 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
   }
 
   Future<void> _chooseScreenshot() async {
-    final image = await _picker.pickImage(
-      source: ImageSource.gallery,
+    final remaining = 10 - _screenshots.length;
+    if (remaining <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('You can upload up to 10 photos.')),
+      );
+      return;
+    }
+    final images = await _picker.pickMultiImage(
       imageQuality: 88,
       maxWidth: 2400,
+      limit: remaining,
     );
-    if (image != null && mounted) {
-      setState(() => _screenshot = image);
+    if (images.isNotEmpty && mounted) {
+      setState(() => _screenshots.addAll(images.take(remaining)));
     }
+  }
+
+  void _removeScreenshot(int index) {
+    setState(() => _screenshots.removeAt(index));
   }
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    if (_screenshot == null) {
+    if (_screenshots.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please add a factory screenshot.')),
       );
@@ -66,7 +77,8 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       materials: const [],
       description: _descriptionController.text.trim(),
       blueprintCode: _codeController.text.trim(),
-      screenshotUrl: _screenshot!.path,
+      screenshotUrl: _screenshots.first.path,
+      screenshotUrls: _screenshots.map((image) => image.path).toList(),
     );
     Navigator.of(context).pop(blueprint);
   }
@@ -238,55 +250,93 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
   }
 
   Widget _screenshotPicker() {
-    return InkWell(
-      onTap: _chooseScreenshot,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        height: 190,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: _surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: _screenshot == null
-                ? Colors.white.withValues(alpha: 0.1)
-                : _accent.withValues(alpha: 0.55),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        OutlinedButton.icon(
+          onPressed: _screenshots.length >= 10 ? null : _chooseScreenshot,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: _accent,
+            side: BorderSide(color: _accent.withValues(alpha: 0.55)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
+          icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+          label: Text('ADD PHOTOS  (${_screenshots.length}/10)'),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: _screenshot == null
-            ? const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.add_photo_alternate_outlined, color: _accent, size: 34),
-                  SizedBox(height: 9),
-                  Text(
-                    'Choose factory screenshot',
-                    style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+        const SizedBox(height: 10),
+        if (_screenshots.isEmpty)
+          Container(
+            height: 110,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: _surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            ),
+            child: const Center(
+              child: Text(
+                'Select up to 10 factory screenshots',
+                style: TextStyle(color: _muted, fontSize: 10),
+              ),
+            ),
+          )
+        else
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _screenshots.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+            ),
+            itemBuilder: (context, index) => Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(9),
+                  child: Image.file(
+                    File(_screenshots[index].path),
+                    fit: BoxFit.cover,
                   ),
-                  SizedBox(height: 5),
-                  Text('Tap to select an image from your device', style: TextStyle(color: _muted, fontSize: 9)),
-                ],
-              )
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.file(File(_screenshot!.path), fit: BoxFit.contain),
-                  Positioned(
-                    right: 9,
-                    top: 9,
+                ),
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: InkWell(
+                    onTap: () => _removeScreenshot(index),
                     child: Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: _background.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(8),
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.black87,
+                        shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.edit, color: _accent, size: 16),
+                      child: const Icon(Icons.close, color: Colors.white, size: 14),
                     ),
                   ),
-                ],
-              ),
-      ),
+                ),
+                Positioned(
+                  left: 5,
+                  bottom: 5,
+                  child: Text(
+                    '${index + 1}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 5),
+        const Text(
+          'You can select multiple photos at once. Maximum 10 photos.',
+          style: TextStyle(color: _muted, fontSize: 9),
+        ),
+      ],
     );
   }
 }
