@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -170,14 +172,7 @@ class BlueprintDetailScreen extends StatelessWidget {
                         ),
                       ],
                     )
-                  : Image.network(
-                      blueprint.screenshotUrl!,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const Center(
-                        child: Icon(Icons.broken_image_outlined,
-                            color: _muted, size: 42),
-                      ),
-                    ),
+                  : _buildScreenshotImage(blueprint.screenshotUrl!),
             ),
             if (blueprint.screenshotUrl != null)
               Positioned(
@@ -216,6 +211,25 @@ class BlueprintDetailScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildScreenshotImage(String source) {
+    if (source.startsWith('http://') || source.startsWith('https://')) {
+      return Image.network(
+        source,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => const Center(
+          child: Icon(Icons.broken_image_outlined, color: _muted, size: 42),
+        ),
+      );
+    }
+    return Image.file(
+      File(source),
+      fit: BoxFit.contain,
+      errorBuilder: (_, _, _) => const Center(
+        child: Icon(Icons.broken_image_outlined, color: _muted, size: 42),
+      ),
+    );
+  }
+
   void _openScreenshot(BuildContext context) {
     showDialog<void>(
       context: context,
@@ -231,10 +245,7 @@ class BlueprintDetailScreen extends StatelessWidget {
               child: InteractiveViewer(
                 minScale: 1,
                 maxScale: 5,
-                child: Image.network(
-                  blueprint.screenshotUrl!,
-                  fit: BoxFit.contain,
-                ),
+                child: _buildScreenshotImage(blueprint.screenshotUrl!),
               ),
             ),
             Positioned(
