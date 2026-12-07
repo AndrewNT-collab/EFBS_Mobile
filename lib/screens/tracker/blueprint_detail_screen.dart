@@ -14,7 +14,7 @@ class BlueprintDetailScreen extends StatelessWidget {
   static const Color _surface = Color(0xFF1B1F22);
   static const Color _raised = Color(0xFF252B2F);
   static const Color _accent = Color(0xFFF2C94C);
-  static const Color _muted = Color(0xFF9CA3A8);\n\n  List<String> get _screenshots => blueprint.screenshotUrls.isNotEmpty\n      ? blueprint.screenshotUrls\n      : (blueprint.screenshotUrl == null ? [] : [blueprint.screenshotUrl!]);
+  static const Color _muted = Color(0xFF9CA3A8);\n\n  List<String> get _screenshots => blueprint.screenshots;
 
   @override
   Widget build(BuildContext context) {
