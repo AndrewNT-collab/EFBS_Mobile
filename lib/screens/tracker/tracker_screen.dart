@@ -13,6 +13,8 @@ class TrackerBlueprint {
     required this.craftTime,
     required this.materials,
     required this.description,
+    this.blueprintCode,
+    this.screenshotUrl,
   });
 
   final String id;
@@ -22,6 +24,8 @@ class TrackerBlueprint {
   final String craftTime;
   final List<String> materials;
   final String description;
+  final String? blueprintCode;
+  final String? screenshotUrl;
 }
 
 class TrackerScreen extends StatefulWidget {
