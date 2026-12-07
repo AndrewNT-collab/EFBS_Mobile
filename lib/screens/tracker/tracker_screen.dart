@@ -742,9 +742,15 @@ class _TrackerScreenState extends State<TrackerScreen> {
         break;
       case 'edit':
         if (!isMine) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Edit form is the next part of this implementation.')),
+        final updated = await Navigator.of(context).push<TrackerBlueprint>(
+          MaterialPageRoute<TrackerBlueprint>(
+            builder: (_) => BlueprintUploadScreen(blueprint: blueprint),
+          ),
         );
+        if (updated != null && mounted) {
+          final index = _userBlueprints.indexWhere((item) => item.id == blueprint.id);
+          if (index != -1) setState(() => _userBlueprints[index] = updated);
+        }
         break;
       case 'save':
         setState(() {
