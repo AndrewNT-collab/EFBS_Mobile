@@ -96,25 +96,40 @@ class _TrackerScreenState extends State<TrackerScreen> {
   List<TrackerBlueprint> get _visibleBlueprints {
     final query = _searchController.text.trim().toLowerCase();
     final results = _previewBlueprints.where((blueprint) {
+      // PRD FR-SRC-01 specifies searching by blueprint/output name only.
+      final matchesName =
+          query.isEmpty || blueprint.outputName.toLowerCase().contains(query);
       final matchesArea =
           _selectedArea == 'All Areas' || blueprint.area == _selectedArea;
-      final matchesQuery = query.isEmpty ||
-          blueprint.outputName.toLowerCase().contains(query) ||
-          blueprint.area.toLowerCase().contains(query) ||
-          blueprint.machine.toLowerCase().contains(query);
-      return matchesArea && matchesQuery;
+      return matchesName && matchesArea;
     }).toList();
 
     if (_sortBy == 'Output A–Z') {
-      results.sort((a, b) => a.outputName.compareTo(b.outputName));
+      results.sort((a, b) =>
+          a.outputName.toLowerCase().compareTo(b.outputName.toLowerCase()));
     } else if (_sortBy == 'Craft time') {
-      results.sort((a, b) => _seconds(a.craftTime).compareTo(_seconds(b.craftTime)));
+      results.sort((a, b) =>
+          _craftTimeInSeconds(a.craftTime).compareTo(_craftTimeInSeconds(b.craftTime)));
     }
     return results;
   }
 
-  int _seconds(String value) {
-    return int.tryParse(value.split(' ').first) ?? 0;
+  int _craftTimeInSeconds(String value) {
+    final match = RegExp(r'(\d+(?:\.\d+)?)\s*(sec|secs|s|min|mins|m)',
+            caseSensitive: false)
+        .firstMatch(value.trim());
+    if (match == null) return 0;
+    final amount = double.tryParse(match.group(1)!) ?? 0;
+    final unit = match.group(2)!.toLowerCase();
+    return (amount * (unit.startsWith('m') ? 60 : 1)).round();
+  }
+
+  void _resetFilters() {
+    setState(() {
+      _searchController.clear();
+      _selectedArea = 'All Areas';
+      _sortBy = 'Default';
+    });
   }
 
   @override
@@ -139,7 +154,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
                   _buildSectionHeader('FILTER BY AREA', 'Choose a production area'),
                   const SizedBox(height: 10),
                   _buildAreaFilters(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
+                  _buildActiveCriteria(),
+                  const SizedBox(height: 18),
                   Row(
                     children: [
                       const Expanded(
@@ -280,7 +297,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
       onChanged: (_) => setState(() {}),
       style: const TextStyle(color: Colors.white, fontSize: 12),
       decoration: InputDecoration(
-        hintText: 'Search blueprint, area, or machine...',
+        hintText: 'Search blueprint name...',
         hintStyle: const TextStyle(color: _muted, fontSize: 10),
         prefixIcon: const Icon(Icons.search_rounded, color: _muted, size: 19),
         suffixIcon: _searchController.text.isEmpty
@@ -361,6 +378,80 @@ class _TrackerScreenState extends State<TrackerScreen> {
     );
   }
 
+  Widget _buildActiveCriteria() {
+    final active = <String>[
+      if (_searchController.text.trim().isNotEmpty)
+        'Name: \${_searchController.text.trim()}',
+      if (_selectedArea != 'All Areas') 'Area: \$_selectedArea',
+      if (_sortBy != 'Default') 'Sort: \$_sortBy',
+    ];
+
+    if (active.isEmpty) {
+      return const Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          'Search by blueprint name and combine it with an area filter.',
+          style: TextStyle(color: _muted, fontSize: 9),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'ACTIVE SELECTIONS',
+                style: TextStyle(
+                  color: _accent,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: _resetFilters,
+              style: TextButton.styleFrom(
+                foregroundColor: _accent,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                visualDensity: VisualDensity.compact,
+              ),
+              icon: const Icon(Icons.restart_alt_rounded, size: 14),
+              label: const Text('Reset all', style: TextStyle(fontSize: 9)),
+            ),
+          ],
+        ),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: active
+              .map(
+                (label) => Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: _accent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(color: _accent.withValues(alpha: 0.35)),
+                  ),
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      color: _accent,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+        ),
+      ],
+    );
+  }
+
   Widget _buildSortMenu() {
     return PopupMenuButton<String>(
       initialValue: _sortBy,
@@ -370,7 +461,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
       itemBuilder: (context) => const [
         PopupMenuItem(value: 'Default', child: Text('Default order')),
         PopupMenuItem(value: 'Output A–Z', child: Text('Output name A–Z')),
-        PopupMenuItem(value: 'Craft time', child: Text('Craft time')),
+        PopupMenuItem(value: 'Craft time', child: Text('Craft time: shortest first')),
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
