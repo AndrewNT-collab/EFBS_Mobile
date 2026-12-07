@@ -820,7 +820,6 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
   Future<void> _openComments(TrackerBlueprint blueprint) async {
     final controller = TextEditingController();
-    final focusNode = FocusNode();
 
     await showModalBottomSheet<void>(
       context: context,
@@ -1013,7 +1012,6 @@ class _TrackerScreenState extends State<TrackerScreen> {
                           Expanded(
                             child: TextField(
                               controller: controller,
-                              focusNode: focusNode,
                               minLines: 1,
                               maxLines: 4,
                               textCapitalization: TextCapitalization.sentences,
@@ -1042,7 +1040,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                                 _comments.putIfAbsent(blueprint.id, () => []).add(value);
                               });
                               controller.clear();
-                              focusNode.unfocus();
+                              FocusScope.of(sheetContext).unfocus();
                               refreshSheet(() {});
                             },
                             style: IconButton.styleFrom(
@@ -1065,7 +1063,6 @@ class _TrackerScreenState extends State<TrackerScreen> {
     );
 
     controller.dispose();
-    focusNode.dispose();
   }
 
 
