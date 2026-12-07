@@ -2,10 +2,23 @@ import 'package:flutter/material.dart';
 
 import 'package:efps_project/screens/tracker/tracker_screen.dart';
 
-class BlueprintDetailScreen extends StatelessWidget {
+class BlueprintDetailScreen extends StatefulWidget {
   const BlueprintDetailScreen({super.key, required this.blueprint});
 
   final TrackerBlueprint blueprint;
+
+  @override
+  State<BlueprintDetailScreen> createState() => _BlueprintDetailScreenState();
+}
+
+class _BlueprintDetailScreenState extends State<BlueprintDetailScreen> {
+  final TextEditingController _blueprintCodeController = TextEditingController();
+
+  @override
+  void dispose() {
+    _blueprintCodeController.dispose();
+    super.dispose();
+  }
 
   static const Color _background = Color(0xFF101214);
   static const Color _surface = Color(0xFF1B1F22);
@@ -27,10 +40,6 @@ class BlueprintDetailScreen extends StatelessWidget {
         children: [
           _header(),
           const SizedBox(height: 22),
-          _sectionTitle('BLUEPRINT TREE', 'Swipe to follow the production chain'),
-          const SizedBox(height: 12),
-          _treePanel(),
-          const SizedBox(height: 24),
           _sectionTitle('FACTORY BLUEPRINT', 'Tap the preview to open a larger view'),
           const SizedBox(height: 12),
           _factoryPreview(context),
@@ -38,6 +47,10 @@ class BlueprintDetailScreen extends StatelessWidget {
           _sectionTitle('PRODUCTION INFORMATION', 'Blueprint overview'),
           const SizedBox(height: 12),
           _infoPanel(),
+          const SizedBox(height: 24),
+          _sectionTitle('BLUEPRINT CODE', 'Enter the code for this blueprint'),
+          const SizedBox(height: 12),
+          _blueprintCodePanel(),
           const SizedBox(height: 20),
           _previewNotice(),
         ],
@@ -71,7 +84,7 @@ class BlueprintDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            blueprint.outputName,
+            widget.blueprint.outputName,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 21,
@@ -80,7 +93,7 @@ class BlueprintDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            blueprint.area,
+            widget.blueprint.area,
             style: const TextStyle(color: _muted, fontSize: 11),
           ),
         ],
@@ -109,7 +122,7 @@ class BlueprintDetailScreen extends StatelessWidget {
 
   Widget _treePanel() {
     final nodes = <_TreeNode>[
-      ...blueprint.materials.map(
+      ...widget.blueprint.materials.map(
         (material) => _TreeNode(
           title: material,
           subtitle: 'Input material',
@@ -117,13 +130,13 @@ class BlueprintDetailScreen extends StatelessWidget {
         ),
       ),
       _TreeNode(
-        title: blueprint.machine,
+        title: widget.blueprint.machine,
         subtitle: 'Production machine',
         icon: Icons.precision_manufacturing_outlined,
         highlighted: true,
       ),
       _TreeNode(
-        title: blueprint.outputName,
+        title: widget.blueprint.outputName,
         subtitle: 'Final output',
         icon: Icons.output_rounded,
         highlighted: true,
@@ -326,6 +339,67 @@ class BlueprintDetailScreen extends StatelessWidget {
     );
   }
 
+  Widget _blueprintCodePanel() {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'BLUEPRINT CODE',
+            style: TextStyle(
+              color: _accent,
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 9),
+          TextField(
+            controller: _blueprintCodeController,
+            minLines: 3,
+            maxLines: 5,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              height: 1.5,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Paste or enter your blueprint code here...',
+              hintStyle: const TextStyle(color: _muted, fontSize: 10),
+              filled: true,
+              fillColor: _raised,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(9),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(9),
+                borderSide: BorderSide(
+                  color: Colors.white.withValues(alpha: 0.06),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(9),
+                borderSide: const BorderSide(color: _accent),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'You can add your own code here. Saving and sharing will be connected when user accounts and backend are ready.',
+            style: TextStyle(color: _muted, fontSize: 9, height: 1.45),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _infoPanel() {
     return Container(
       padding: const EdgeInsets.all(15),
@@ -336,13 +410,13 @@ class BlueprintDetailScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _infoRow(Icons.location_on_outlined, 'Production area', blueprint.area),
+          _infoRow(Icons.location_on_outlined, 'Production area', widget.blueprint.area),
           _infoRow(
             Icons.precision_manufacturing_outlined,
             'Machine',
-            blueprint.machine,
+            widget.blueprint.machine,
           ),
-          _infoRow(Icons.timer_outlined, 'Craft time', blueprint.craftTime),
+          _infoRow(Icons.timer_outlined, 'Craft time', widget.blueprint.craftTime),
           const Divider(color: Color(0xFF343A3E), height: 22),
           const Align(
             alignment: Alignment.centerLeft,
@@ -357,7 +431,7 @@ class BlueprintDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          for (final material in blueprint.materials)
+          for (final material in widget.blueprint.materials)
             _infoRow(Icons.circle, 'Material', material, compact: true),
         ],
       ),
@@ -406,7 +480,7 @@ class BlueprintDetailScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(9),
       ),
       child: const Text(
-        'Preview mode: the tree and information use Tracker sample data. The factory image and complete production chain will be connected to admin-managed data later.',
+        'Preview mode: blueprint information and factory image are placeholders. Blueprint code input is available locally; persistent saving will be connected to the backend later.',
         style: TextStyle(color: _muted, fontSize: 9, height: 1.5),
       ),
     );
