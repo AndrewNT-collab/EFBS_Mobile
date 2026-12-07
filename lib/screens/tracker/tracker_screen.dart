@@ -620,15 +620,47 @@ class _TrackerScreenState extends State<TrackerScreen> {
                   Positioned(
                     right: 5,
                     top: 5,
-                    child: PopupMenuButton<String>(
-                      icon: const Icon(Icons.more_horiz, color: Colors.white),
-                      color: _raised,
-                      onSelected: (value) => _handleCardAction(value, blueprint, isMine),
-                      itemBuilder: (_) => [
-                        if (isMine) const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                        const PopupMenuItem(value: 'share', child: Text('Share')),
-                        if (isMine) const PopupMenuItem(value: 'delete', child: Text('Delete')),
-                      ],
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.58),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                      ),
+                      child: PopupMenuButton<String>(
+                        tooltip: 'Blueprint options',
+                        padding: const EdgeInsets.all(5),
+                        icon: const Icon(Icons.more_horiz_rounded, color: Colors.white, size: 19),
+                        color: _raised,
+                        onSelected: (value) => _handleCardAction(value, blueprint, isMine),
+                        itemBuilder: (_) => [
+                          if (isMine)
+                            const PopupMenuItem(
+                              value: 'edit',
+                              child: Row(children: [
+                                Icon(Icons.edit_outlined, color: Colors.white70, size: 17),
+                                SizedBox(width: 10),
+                                Text('Edit', style: TextStyle(color: Colors.white)),
+                              ]),
+                            ),
+                          const PopupMenuItem(
+                            value: 'share',
+                            child: Row(children: [
+                              Icon(Icons.share_outlined, color: Colors.white70, size: 17),
+                              SizedBox(width: 10),
+                              Text('Share', style: TextStyle(color: Colors.white)),
+                            ]),
+                          ),
+                          if (isMine)
+                            const PopupMenuItem(
+                              value: 'delete',
+                              child: Row(children: [
+                                Icon(Icons.delete_outline_rounded, color: Color(0xFFE58B80), size: 17),
+                                SizedBox(width: 10),
+                                Text('Delete', style: TextStyle(color: Color(0xFFE58B80))),
+                              ]),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -660,7 +692,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                       }),
                       child: Row(children: [
                         Icon(_likedBlueprints.contains(blueprint.id) ? Icons.favorite : Icons.favorite_border,
-                          color: const Color(0xFFE98B91), size: 14),
+                          color: const Color(0xFFE98B91), size: 15),
                         const SizedBox(width: 3),
                         const Text('Like', style: TextStyle(color: Colors.white, fontSize: 9)),
                       ]),
@@ -682,8 +714,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
                       onPressed: () => setState(() {
                         if (!_savedBlueprints.add(blueprint.id)) _savedBlueprints.remove(blueprint.id);
                       }),
-                      icon: Icon(_savedBlueprints.contains(blueprint.id) ? Icons.bookmark : Icons.bookmark_border,
-                        color: _accent, size: 16),
+                      tooltip: _savedBlueprints.contains(blueprint.id) ? 'Remove saved blueprint' : 'Save blueprint',
+                      icon: Icon(_savedBlueprints.contains(blueprint.id) ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                        color: _savedBlueprints.contains(blueprint.id) ? _accent : _muted, size: 18),
                     ),
                   ]),
                 ],
@@ -748,11 +781,6 @@ class _TrackerScreenState extends State<TrackerScreen> {
           final index = _userBlueprints.indexWhere((item) => item.id == blueprint.id);
           if (index != -1) setState(() => _userBlueprints[index] = updated);
         }
-        break;
-      case 'save':
-        setState(() {
-          if (!_savedBlueprints.add(blueprint.id)) _savedBlueprints.remove(blueprint.id);
-        });
         break;
       case 'share':
         ScaffoldMessenger.of(context).showSnackBar(
