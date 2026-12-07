@@ -89,20 +89,34 @@ class _MapScreenState extends State<MapScreen> {
         const SizedBox(height: 14),
         ClipRRect(
           borderRadius: BorderRadius.circular(18),
-          child: AspectRatio(
-            aspectRatio: 0.82,
-            child: CustomPaint(
-              painter: _MapArtworkPainter(),
-              child: Stack(
-                children: [
-                  for (var i = 0; i < map.areas.length; i++)
-                    _AreaMarker(
-                      name: map.areas[i],
-                      left: 0.12 + (i % 2) * 0.39,
-                      top: 0.20 + i * 0.22,
-                      onTap: () => _showAreaInfo(map, map.areas[i]),
+          child: InteractiveViewer(
+            minScale: 1.0,
+            maxScale: 4.0,
+            panEnabled: true,
+            scaleEnabled: true,
+            boundaryMargin: const EdgeInsets.all(80),
+            clipBehavior: Clip.none,
+            child: AspectRatio(
+              aspectRatio: 0.82,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return CustomPaint(
+                    painter: _MapArtworkPainter(),
+                    child: Stack(
+                      children: [
+                        for (var i = 0; i < map.areas.length; i++)
+                          _AreaMarker(
+                            name: map.areas[i],
+                            left: 0.12 + (i % 2) * 0.39,
+                            top: 0.20 + i * 0.22,
+                            mapWidth: constraints.maxWidth,
+                            mapHeight: constraints.maxHeight,
+                            onTap: () => _showAreaInfo(map, map.areas[i]),
+                          ),
+                      ],
                     ),
-                ],
+                  );
+                },
               ),
             ),
           ),
@@ -258,19 +272,23 @@ class _AreaMarker extends StatelessWidget {
     required this.name,
     required this.left,
     required this.top,
+    required this.mapWidth,
+    required this.mapHeight,
     required this.onTap,
   });
 
   final String name;
   final double left;
   final double top;
+  final double mapWidth;
+  final double mapHeight;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      left: left * 360,
-      top: top * 620,
+      left: left * mapWidth,
+      top: top * mapHeight,
       child: GestureDetector(
         onTap: onTap,
         child: DecoratedBox(
