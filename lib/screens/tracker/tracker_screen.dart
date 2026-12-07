@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'blueprint_detail_screen.dart';
+import 'blueprint_upload_screen.dart';
 
 /// Presentation model for Tracker entries. Replace the preview records with
 /// API data when the EFBS backend is connected.
@@ -45,6 +46,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedArea = 'All Areas';
   String _sortBy = 'Default';
+  final List<TrackerBlueprint> _userBlueprints = [];
 
   // Clearly marked UI preview data; these are not live backend records.
   static const List<TrackerBlueprint> _previewBlueprints = [
@@ -101,7 +103,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
   List<TrackerBlueprint> get _visibleBlueprints {
     final query = _searchController.text.trim().toLowerCase();
-    final results = _previewBlueprints.where((blueprint) {
+    final results = [..._previewBlueprints, ..._userBlueprints].where((blueprint) {
       // PRD FR-SRC-01 specifies searching by blueprint/output name only.
       final matchesName =
           query.isEmpty || blueprint.outputName.toLowerCase().contains(query);
@@ -154,6 +156,8 @@ class _TrackerScreenState extends State<TrackerScreen> {
                   _buildHeader(),
                   const SizedBox(height: 24),
                   _buildIntro(),
+                  const SizedBox(height: 14),
+                  _buildUploadButton(),
                   const SizedBox(height: 20),
                   _buildSearch(),
                   const SizedBox(height: 18),
@@ -295,6 +299,40 @@ class _TrackerScreenState extends State<TrackerScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildUploadButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 44,
+      child: OutlinedButton.icon(
+        onPressed: _openUploadForm,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: _accent,
+          side: BorderSide(color: _accent.withValues(alpha: 0.55)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        ),
+        icon: const Icon(Icons.add_rounded, size: 18),
+        label: const Text(
+          'UPLOAD BLUEPRINT',
+          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.6),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openUploadForm() async {
+    final blueprint = await Navigator.of(context).push<TrackerBlueprint>(
+      MaterialPageRoute<TrackerBlueprint>(
+        builder: (_) => const BlueprintUploadScreen(),
+      ),
+    );
+    if (blueprint != null && mounted) {
+      setState(() => _userBlueprints.insert(0, blueprint));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Blueprint added to this session.')),
+      );
+    }
   }
 
   Widget _buildSearch() {
