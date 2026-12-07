@@ -820,11 +820,13 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
   Future<void> _openComments(TrackerBlueprint blueprint) async {
     final controller = TextEditingController();
+    final sheetMaxHeight = MediaQuery.sizeOf(context).height * 0.72;
 
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      constraints: BoxConstraints(maxHeight: sheetMaxHeight),
       backgroundColor: _surface,
       barrierColor: Colors.black.withValues(alpha: 0.72),
       shape: const RoundedRectangleBorder(
@@ -834,18 +836,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
         return StatefulBuilder(
           builder: (sheetContext, refreshSheet) {
             final comments = _comments[blueprint.id] ?? const <String>[];
-            final media = MediaQuery.of(sheetContext);
-            final keyboardInset = media.viewInsets.bottom;
-            final maxSheetHeight = media.size.height * 0.72;
-            final sheetHeight =
-                (maxSheetHeight - keyboardInset).clamp(180.0, maxSheetHeight);
-            return AnimatedPadding(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              padding: EdgeInsets.only(bottom: keyboardInset),
-              child: SizedBox(
-                height: sheetHeight,
-                child: Column(
+            return SizedBox(
+              height: sheetMaxHeight,
+              child: Column(
                   children: [
                     const SizedBox(height: 10),
                     Container(
