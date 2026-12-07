@@ -106,9 +106,11 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       id: widget.blueprint?.id ?? 'local-${DateTime.now().microsecondsSinceEpoch}',
       outputName: _nameController.text.trim(),
       area: _selectedArea,
-      machine: 'Not specified',
-      craftTime: 'Not specified',
-      materials: const [],
+      // Production fields are not editable in this form yet.
+      // Preserve existing values instead of wiping them during an edit.
+      machine: widget.blueprint?.machine ?? 'Not specified',
+      craftTime: widget.blueprint?.craftTime ?? 'Not specified',
+      materials: widget.blueprint?.materials ?? const [],
       description: _descriptionController.text.trim(),
       blueprintCode: _codeController.text.trim(),
       screenshotUrl: _screenshots.first.path,
