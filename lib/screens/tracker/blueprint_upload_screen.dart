@@ -140,7 +140,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
             const SizedBox(height: 18),
             _label('FACTORY SCREENSHOT', required: true),
             const SizedBox(height: 8),
-            _screenshotPicker(),
+            _screenshotsPicker(),
             const SizedBox(height: 18),
             _label('BLUEPRINT CODE', required: true),
             const SizedBox(height: 8),
@@ -249,38 +249,39 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
     );
   }
 
-  Widget _screenshotPicker() {
+  Widget _screenshotsPicker() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        OutlinedButton.icon(
-          onPressed: _screenshots.length >= 10 ? null : _chooseScreenshot,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: _accent,
-            side: BorderSide(color: _accent.withValues(alpha: 0.55)),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-          icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-          label: Text('ADD PHOTOS  (${_screenshots.length}/10)'),
-        ),
-        const SizedBox(height: 10),
-        if (_screenshots.isEmpty)
-          Container(
-            height: 110,
+        InkWell(
+          onTap: _screenshots.length >= 10 ? null : _chooseScreenshots,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            height: 112,
             width: double.infinity,
             decoration: BoxDecoration(
               color: _surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: _accent.withValues(alpha: 0.35)),
             ),
-            child: const Center(
-              child: Text(
-                'Select up to 10 factory screenshots',
-                style: TextStyle(color: _muted, fontSize: 10),
-              ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.add_photo_alternate_outlined, color: _accent, size: 30),
+                const SizedBox(height: 7),
+                Text(
+                  _screenshots.length >= 10 ? 'Maximum 10 photos reached' : 'Choose factory screenshots',
+                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text('${_screenshots.length}/10 photos selected · You can select multiple images',
+                  style: const TextStyle(color: _muted, fontSize: 9)),
+              ],
             ),
-          )
-        else
+          ),
+        ),
+        if (_screenshots.isNotEmpty) ...[
+          const SizedBox(height: 10),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -295,10 +296,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(9),
-                  child: Image.file(
-                    File(_screenshots[index].path),
-                    fit: BoxFit.cover,
-                  ),
+                  child: Image.file(File(_screenshots[index].path), fit: BoxFit.cover),
                 ),
                 Positioned(
                   top: 4,
@@ -307,10 +305,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
                     onTap: () => _removeScreenshot(index),
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: Colors.black87,
-                        shape: BoxShape.circle,
-                      ),
+                      decoration: const BoxDecoration(color: Colors.black87, shape: BoxShape.circle),
                       child: const Icon(Icons.close, color: Colors.white, size: 14),
                     ),
                   ),
@@ -318,24 +313,16 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
                 Positioned(
                   left: 5,
                   bottom: 5,
-                  child: Text(
-                    '${index + 1}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      shadows: [Shadow(color: Colors.black, blurRadius: 4)],
-                    ),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(5)),
+                    child: Text('${index + 1}', style: const TextStyle(color: Colors.white, fontSize: 9)),
                   ),
                 ),
               ],
             ),
           ),
-        const SizedBox(height: 5),
-        const Text(
-          'You can select multiple photos at once. Maximum 10 photos.',
-          style: TextStyle(color: _muted, fontSize: 9),
-        ),
+        ],
       ],
     );
   }
