@@ -1053,7 +1053,6 @@ class _TrackerScreenState extends State<TrackerScreen> {
                     ),
                   ],
                 ),
-              ),
             );
           },
         );
