@@ -9,106 +9,175 @@ class AccountScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: const Text(
+          'Profile',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
           children: [
-            _ProfileHeader(),
-            const SizedBox(height: 24),
-            _sectionTitle('Account Information'),
+            const _ProfileHero(),
+            const SizedBox(height: 26),
+            const _SectionHeading(
+              title: 'ACCOUNT INFORMATION',
+              subtitle: 'Your account identity',
+            ),
             const SizedBox(height: 12),
-            _ProfileInfoCard(
-              children: const [
-                _ProfileInfoRow(
-                  icon: Icons.person_outline,
+            const _ProfileInfoCard(
+              rows: [
+                _ProfileInfoData(
+                  icon: Icons.person_outline_rounded,
                   label: 'Display Name',
                 ),
-                _ProfileInfoRow(
-                  icon: Icons.alternate_email,
+                _ProfileInfoData(
+                  icon: Icons.alternate_email_rounded,
                   label: 'Discord Username',
                 ),
               ],
             ),
-            const SizedBox(height: 22),
-            _sectionTitle('In-game Information'),
+            const SizedBox(height: 24),
+            const _SectionHeading(
+              title: 'IN-GAME INFORMATION',
+              subtitle: 'Your Endfield player details',
+            ),
             const SizedBox(height: 12),
-            _ProfileInfoCard(
-              children: const [
-                _ProfileInfoRow(
-                  icon: Icons.badge_outlined,
-                  label: 'UID',
+            const _ProfileInfoCard(
+              rows: [
+                _ProfileInfoData(
+                  icon: Icons.fingerprint_rounded,
+                  label: 'Game UID',
                 ),
-                _ProfileInfoRow(
+                _ProfileInfoData(
                   icon: Icons.dns_outlined,
                   label: 'Server',
                 ),
               ],
             ),
-            const SizedBox(height: 22),
-            _sectionTitle('Badges'),
+            const SizedBox(height: 24),
+            const _SectionHeading(
+              title: 'BADGES',
+              subtitle: 'Your community tags',
+            ),
             const SizedBox(height: 12),
             const _BadgesCard(),
+            const SizedBox(height: 24),
+            const _ProfileNotice(),
           ],
         ),
       ),
     );
   }
-
-  Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-      ),
-    );
-  }
 }
 
-class _ProfileHeader extends StatelessWidget {
+class _ProfileHero extends StatelessWidget {
+  const _ProfileHero();
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
       decoration: BoxDecoration(
-        color: EFBSTheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF30383B), Color(0xFF1B2023)],
+        ),
+        border: Border.all(color: EFBSTheme.accent.withValues(alpha: 0.24)),
       ),
-      child: Column(
+      child: Stack(
         children: [
-          Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: EFBSTheme.accent.withValues(alpha: 0.14),
-              border: Border.all(
-                color: EFBSTheme.accent.withValues(alpha: 0.7),
-                width: 2,
+          Positioned(
+            right: -8,
+            top: -12,
+            child: Icon(
+              Icons.person_pin_rounded,
+              size: 112,
+              color: Colors.white.withValues(alpha: 0.045),
+            ),
+          ),
+          Column(
+            children: [
+              Container(
+                width: 86,
+                height: 86,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: EFBSTheme.accent.withValues(alpha: 0.12),
+                  border: Border.all(
+                    color: EFBSTheme.accent.withValues(alpha: 0.75),
+                    width: 2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: EFBSTheme.accent.withValues(alpha: 0.10),
+                      blurRadius: 22,
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.person_rounded,
+                  color: EFBSTheme.accent,
+                  size: 43,
+                ),
               ),
-            ),
-            child: const Icon(
-              Icons.person,
-              size: 42,
-              color: EFBSTheme.accent,
-            ),
-          ),
-          const SizedBox(height: 14),
-          const Text(
-            'Profile',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            'Account details will appear here',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: EFBSTheme.secondaryText,
-              fontSize: 13,
-            ),
+              const SizedBox(height: 15),
+              const Text(
+                'OPERATOR PROFILE',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                'Your profile information will be displayed here.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: EFBSTheme.secondaryText,
+                  fontSize: 12,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 15),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: EFBSTheme.accent.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(
+                    color: EFBSTheme.accent.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.hourglass_empty_rounded,
+                      color: EFBSTheme.accent,
+                      size: 13,
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      'PROFILE DATA NOT AVAILABLE',
+                      style: TextStyle(
+                        color: EFBSTheme.accent,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -116,10 +185,71 @@ class _ProfileHeader extends StatelessWidget {
   }
 }
 
-class _ProfileInfoCard extends StatelessWidget {
-  const _ProfileInfoCard({required this.children});
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({
+    required this.title,
+    required this.subtitle,
+  });
 
-  final List<Widget> children;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  color: EFBSTheme.secondaryText,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          width: 28,
+          height: 3,
+          decoration: BoxDecoration(
+            color: EFBSTheme.accent,
+            borderRadius: BorderRadius.circular(5),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProfileInfoData {
+  const _ProfileInfoData({
+    required this.icon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String label;
+}
+
+class _ProfileInfoCard extends StatelessWidget {
+  const _ProfileInfoCard({required this.rows});
+
+  final List<_ProfileInfoData> rows;
 
   @override
   Widget build(BuildContext context) {
@@ -127,21 +257,30 @@ class _ProfileInfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: EFBSTheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.055)),
       ),
-      child: Column(children: children),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            _ProfileInfoRow(data: rows[i]),
+            if (i != rows.length - 1)
+              Divider(
+                height: 1,
+                indent: 54,
+                endIndent: 16,
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }
 
 class _ProfileInfoRow extends StatelessWidget {
-  const _ProfileInfoRow({
-    required this.icon,
-    required this.label,
-  });
+  const _ProfileInfoRow({required this.data});
 
-  final IconData icon;
-  final String label;
+  final _ProfileInfoData data;
 
   @override
   Widget build(BuildContext context) {
@@ -149,29 +288,43 @@ class _ProfileInfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       child: Row(
         children: [
-          Icon(icon, color: EFBSTheme.accent, size: 21),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: EFBSTheme.accent.withValues(alpha: 0.09),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(data.icon, color: EFBSTheme.accent, size: 19),
+          ),
           const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label,
+                  data.label,
                   style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 5),
                 Text(
-                  'Belum tersedia',
+                  'Not available yet',
                   style: TextStyle(
-                    color: EFBSTheme.secondaryText,
-                    fontSize: 12,
+                    color: EFBSTheme.secondaryText.withValues(alpha: 0.9),
+                    fontSize: 11,
                   ),
                 ),
               ],
             ),
+          ),
+          Icon(
+            Icons.lock_outline_rounded,
+            size: 15,
+            color: EFBSTheme.secondaryText.withValues(alpha: 0.65),
           ),
         ],
       ),
@@ -185,49 +338,99 @@ class _BadgesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: EFBSTheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.055)),
       ),
-      child: Row(
+      child: const Row(
         children: [
-          Expanded(child: _badgePlaceholder('Badge 1')),
-          const SizedBox(width: 8),
-          Expanded(child: _badgePlaceholder('Badge 2')),
-          const SizedBox(width: 8),
-          Expanded(child: _badgePlaceholder('Badge 3')),
+          Expanded(child: _BadgePlaceholder(label: 'Badge 1')),
+          SizedBox(width: 9),
+          Expanded(child: _BadgePlaceholder(label: 'Badge 2')),
+          SizedBox(width: 9),
+          Expanded(child: _BadgePlaceholder(label: 'Badge 3')),
         ],
       ),
     );
   }
+}
 
-  Widget _badgePlaceholder(String label) {
+class _BadgePlaceholder extends StatelessWidget {
+  const _BadgePlaceholder({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: Colors.white.withValues(alpha: 0.035),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.045)),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.military_tech_outlined,
-            color: EFBSTheme.accent,
-            size: 25,
+            color: EFBSTheme.accent.withValues(alpha: 0.9),
+            size: 24,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             label,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 4),
           Text(
             '—',
             style: TextStyle(
               color: EFBSTheme.secondaryText,
               fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileNotice extends StatelessWidget {
+  const _ProfileNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: EFBSTheme.accent.withValues(alpha: 0.055),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: EFBSTheme.accent.withValues(alpha: 0.14)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.info_outline_rounded,
+            color: EFBSTheme.accent,
+            size: 18,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Profile details will be available when account data is connected.',
+              style: TextStyle(
+                color: EFBSTheme.secondaryText,
+                fontSize: 11,
+                height: 1.45,
+              ),
             ),
           ),
         ],
