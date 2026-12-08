@@ -35,7 +35,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
   static Color get _surface => EFBSTheme.surface;
   static Color get _raised => EFBSTheme.raised;
   static const Color _accent = Color(0xFFF2C94C);
-  static const Color _muted = Color(0xFF9CA3A8);
+  static Color get _muted => EFBSTheme.secondaryText;
 
   final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = 'All';
@@ -136,11 +136,11 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                   const SizedBox(height: 20),
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'ITEM COLLECTION',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: EFBSTheme.primaryText,
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.1,
@@ -149,7 +149,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                       ),
                       Text(
                         '${items.length} ITEMS',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _muted,
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
@@ -200,17 +200,17 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: _accent.withValues(alpha: 0.3)),
           ),
-          child: const Icon(Icons.inventory_2_outlined, color: _accent),
+          child: Icon(Icons.inventory_2_outlined, color: _accent),
         ),
         const SizedBox(width: 12),
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'FACTORY DATABASE',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: EFBSTheme.primaryText,
                   fontSize: 15,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.1,
@@ -228,7 +228,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
             ],
           ),
         ),
-        const Icon(Icons.grid_view_rounded, color: _accent, size: 20),
+        Icon(Icons.grid_view_rounded, color: _accent, size: 20),
       ],
     );
   }
@@ -249,7 +249,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
         borderRadius: BorderRadius.circular(17),
         border: Border.all(color: _accent.withValues(alpha: 0.18)),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -265,7 +265,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
           Text(
             'Explore Endfield items.',
             style: TextStyle(
-              color: Colors.white,
+              color: EFBSTheme.primaryText,
               fontSize: 20,
               fontWeight: FontWeight.w900,
             ),
@@ -284,11 +284,11 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
     return TextField(
       controller: _searchController,
       onChanged: (_) => setState(() {}),
-      style: const TextStyle(color: Colors.white, fontSize: 12),
+      style: TextStyle(color: EFBSTheme.primaryText, fontSize: 12),
       decoration: InputDecoration(
         hintText: 'Search items...',
-        hintStyle: const TextStyle(color: _muted, fontSize: 11),
-        prefixIcon: const Icon(Icons.search_rounded, color: _muted, size: 19),
+        hintStyle: TextStyle(color: _muted, fontSize: 11),
+        prefixIcon: Icon(Icons.search_rounded, color: _muted, size: 19),
         suffixIcon: _searchController.text.isEmpty
             ? null
             : IconButton(
@@ -296,14 +296,14 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                   _searchController.clear();
                   setState(() {});
                 },
-                icon: const Icon(Icons.close_rounded, color: _muted, size: 18),
+                icon: Icon(Icons.close_rounded, color: _muted, size: 18),
               ),
         filled: true,
         fillColor: _surface,
         contentPadding: const EdgeInsets.symmetric(vertical: 13),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+          borderSide: BorderSide(color: EFBSTheme.primaryText.withValues(alpha: 0.06)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -336,7 +336,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
             selectedColor: _accent,
             backgroundColor: _surface,
             side: BorderSide(
-              color: selected ? _accent : Colors.white.withValues(alpha: 0.07),
+              color: selected ? _accent : EFBSTheme.primaryText.withValues(alpha: 0.07),
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(9),
@@ -359,7 +359,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
           padding: const EdgeInsets.all(11),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+            border: Border.all(color: EFBSTheme.primaryText.withValues(alpha: 0.06)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,8 +394,8 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                 item.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: EFBSTheme.primaryText,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                 ),
@@ -403,7 +403,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
               const SizedBox(height: 5),
               Text(
                 item.category.toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   color: _muted,
                   fontSize: 8,
                   letterSpacing: 0.8,
@@ -424,18 +424,18 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.search_off_rounded, color: _muted, size: 34),
+            Icon(Icons.search_off_rounded, color: _muted, size: 34),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'No items found',
               style: TextStyle(
-                color: Colors.white,
+                color: EFBSTheme.primaryText,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 5),
-            const Text(
+            Text(
               'Try another keyword or category.',
               textAlign: TextAlign.center,
               style: TextStyle(color: _muted, fontSize: 10),
@@ -446,7 +446,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                 _searchController.clear();
                 setState(() => _selectedCategory = 'All');
               },
-              child: const Text('Reset filters'),
+              child: Text('Reset filters'),
             ),
           ],
         ),
