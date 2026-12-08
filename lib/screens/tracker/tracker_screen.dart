@@ -52,9 +52,9 @@ class TrackerScreen extends StatefulWidget {
 }
 
 class _TrackerScreenState extends State<TrackerScreen> {
-  static const Color _background = Color(0xFF101214);
-  static const Color _surface = Color(0xFF1B1F22);
-  static const Color _raised = Color(0xFF252B2F);
+  static const Color _background = Color(0xFF0B1424);
+  static const Color _surface = Color(0xFF142238);
+  static const Color _raised = Color(0xFF1B2D45);
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
@@ -244,7 +244,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    childAspectRatio: 0.76,
+                    childAspectRatio: 0.66,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => _buildBlueprintCard(blueprints[index]),
@@ -341,7 +341,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF30383A), Color(0xFF1B2225)],
+          colors: [Color(0xFF24364D), Color(0xFF172940)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -716,37 +716,23 @@ class _TrackerScreenState extends State<TrackerScreen> {
                       }),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(
-                            _likedBlueprints.contains(blueprint.id)
-                                ? Icons.favorite
-                                : Icons.favorite_border,
-                            color: const Color(0xFFE98B91),
-                            size: 15,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _likedBlueprints.contains(blueprint.id) ? 'Liked' : 'Like',
-                            style: const TextStyle(color: Colors.white, fontSize: 9),
-                          ),
-                        ]),
+                        child: Icon(
+                          _likedBlueprints.contains(blueprint.id) ? Icons.favorite : Icons.favorite_border,
+                          color: const Color(0xFFE98B91), size: 16,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 7),
                     InkWell(
                       borderRadius: BorderRadius.circular(8),
                       onTap: () => _openComments(blueprint),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.chat_bubble_outline, color: Colors.white, size: 13),
-                          const SizedBox(width: 4),
-                          Text(
-                            (_comments[blueprint.id]?.length ?? 0) == 0
-                                ? 'Comment'
-                                : 'Comments ${_comments[blueprint.id]!.length}',
-                            style: const TextStyle(color: Colors.white, fontSize: 9),
-                          ),
+                          const Icon(Icons.chat_bubble_outline, color: Colors.white, size: 14),
+                          const SizedBox(width: 3),
+                          Text('${_comments[blueprint.id]?.length ?? 0}',
+                            style: const TextStyle(color: Colors.white, fontSize: 9)),
                         ]),
                       ),
                     ),
@@ -913,8 +899,8 @@ class _CommentsSheet extends StatefulWidget {
 }
 
 class _CommentsSheetState extends State<_CommentsSheet> {
-  static const Color _surface = Color(0xFF1B1F22);
-  static const Color _raised = Color(0xFF252B2F);
+  static const Color _surface = Color(0xFF142238);
+  static const Color _raised = Color(0xFF1B2D45);
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
@@ -1171,7 +1157,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         onPressed: _postComment,
                         style: IconButton.styleFrom(
                           backgroundColor: _accent,
-                          foregroundColor: const Color(0xFF101214),
+                          foregroundColor: const Color(0xFF0B1424),
                           fixedSize: const Size(36, 36),
                         ),
                         icon: const Icon(Icons.send_rounded, size: 17),
