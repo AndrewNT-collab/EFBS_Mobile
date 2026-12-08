@@ -70,9 +70,9 @@ class _SplashScreenState extends State<SplashScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF20262A),
-              Color(0xFF101416),
-              Color(0xFF090B0D),
+              Color(0xFF142238),
+              Color(0xFF0B1424),
+              Color(0xFF08101D),
             ],
           ),
         ),
@@ -101,7 +101,7 @@ class _SplashScreenState extends State<SplashScreen>
                           width: 112,
                           height: 112,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF252B2F),
+                            color: const Color(0xFF1B2D45),
                             borderRadius: BorderRadius.circular(30),
                             border: Border.all(
                               color: const Color(0xFFF2C94C)
