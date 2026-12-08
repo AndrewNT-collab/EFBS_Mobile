@@ -70,11 +70,11 @@ class _SplashScreenState extends State<SplashScreen>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
+            colors: List<Color>.unmodifiable([
               EFBSTheme.surface,
               EFBSTheme.background,
-              Color(0xFF08101D),
-            ],
+              const Color(0xFF08101D),
+            ]),
           ),
         ),
         child: Stack(
