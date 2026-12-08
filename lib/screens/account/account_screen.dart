@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key, required this.onLogout});
+  const AccountScreen({super.key, required this.onLogout, required this.onThemeChanged});
   final VoidCallback onLogout;
+  final ValueChanged<ThemeMode> onThemeChanged;
   @override
   State<AccountScreen> createState() => _AccountScreenState();
 }
@@ -50,7 +51,10 @@ class _AccountScreenState extends State<AccountScreen> {
             }), onChanged: (v) => Navigator.pop(ctx, v)),
       ])),
     );
-    if (value != null && mounted) setState(() => _themeMode = value);
+    if (value != null && mounted) {
+      setState(() => _themeMode = value);
+      widget.onThemeChanged(value);
+    }
   }
 
   Future<void> _logout() async {
@@ -114,7 +118,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 Row(children: [
                   Flexible(child: Text(_displayName, overflow: TextOverflow.ellipsis, style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11))),
                   const SizedBox(width: 5),
-                  const Icon(Icons.verified_rounded, color: EFBSTheme.accent, size: 14),
+                  const Icon(Icons.workspace_premium_outlined, color: EFBSTheme.accent, size: 14),
                 ]),
                 const SizedBox(height: 7),
                 const Text('VIEW ACCOUNT DETAILS', style: TextStyle(color: EFBSTheme.accent, fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: .6)),
@@ -158,7 +162,7 @@ class _AccountScreenState extends State<AccountScreen> {
             Flexible(child: Text(_displayName, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900))),
             const SizedBox(width: 6),
-            const Icon(Icons.verified_rounded, color: EFBSTheme.accent, size: 18),
+            const Icon(Icons.workspace_premium_outlined, color: EFBSTheme.accent, size: 18),
           ]),
           const SizedBox(height: 5),
           const Text('ENDFIELD OPERATOR', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
