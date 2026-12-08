@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 class EFBSTheme {
   static bool _darkBlue = false;
 
+  static bool get isDarkBlue => _darkBlue;
+
   static void applyMode(ThemeMode mode) {
     _darkBlue = mode == ThemeMode.light;
   }
