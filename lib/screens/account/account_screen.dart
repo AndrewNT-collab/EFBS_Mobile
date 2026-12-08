@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../app/theme.dart';
+import '../tracker/tracker_screen.dart';
 
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key, required this.onLogout, required this.onThemeChanged});
+  const AccountScreen({super.key, required this.onLogout, required this.onThemeChanged, required this.likedBlueprints, required this.savedBlueprints});
   final VoidCallback onLogout;
   final ValueChanged<ThemeMode> onThemeChanged;
+  final List<TrackerBlueprint> likedBlueprints;
+  final List<TrackerBlueprint> savedBlueprints;
   @override
   State<AccountScreen> createState() => _AccountScreenState();
 }
@@ -36,7 +39,7 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   String get _themeName => switch (_themeMode) {
-    ThemeMode.system => 'Follow System', ThemeMode.light => 'Light', ThemeMode.dark => 'Dark',
+    ThemeMode.system => 'Follow System', ThemeMode.light => 'Dark Blue', ThemeMode.dark => 'Dark',
   };
 
   Future<void> _themePicker() async {
@@ -47,7 +50,7 @@ class _AccountScreenState extends State<AccountScreen> {
         for (final mode in ThemeMode.values)
           RadioListTile<ThemeMode>(value: mode, groupValue: _themeMode,
             activeColor: EFBSTheme.accent, title: Text(switch (mode) {
-              ThemeMode.system => 'Follow System', ThemeMode.light => 'Light', ThemeMode.dark => 'Dark',
+              ThemeMode.system => 'Follow System', ThemeMode.light => 'Dark Blue', ThemeMode.dark => 'Dark',
             }), onChanged: (v) => Navigator.pop(ctx, v)),
       ])),
     );
@@ -197,6 +200,22 @@ class _AccountScreenState extends State<AccountScreen> {
   );
 
   Widget _activity() {
+    final collection = _page == 'saved' ? widget.savedBlueprints : widget.likedBlueprints;
+    if (_page != 'comments' && collection.isNotEmpty) {
+      return ListView(key: ValueKey(_page), padding: const EdgeInsets.all(16), children: [
+        Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 12), child: Text('${collection.length} blueprints', style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11))),
+        for (final blueprint in collection)
+          Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: .06))),
+            child: Row(children: [
+              const Icon(Icons.grid_view_rounded, color: EFBSTheme.accent, size: 22), const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(blueprint.outputName, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4), Text('${blueprint.area} • ${blueprint.craftTime}', style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 10)),
+              ])),
+            ])),
+      ]);
+    }
     final data = switch (_page) {
       'saved' => (Icons.bookmark_outline_rounded, 'Saved Blueprints'),
       'liked' => (Icons.favorite_border_rounded, 'Liked Blueprints'),
@@ -214,6 +233,7 @@ class _AccountScreenState extends State<AccountScreen> {
           Text('Your ${data.$2.toLowerCase()} will appear here after your EFBS account is connected.',
             textAlign: TextAlign.center, style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11, height: 1.5)),
           const SizedBox(height: 16),
+          if (_page != 'comments') const Text('No blueprints saved here yet. Like or save a blueprint from Tracker to see it here.', textAlign: TextAlign.center, style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 10, height: 1.4)),
           const Chip(avatar: Icon(Icons.cloud_outlined, color: EFBSTheme.accent, size: 14),
             label: Text('WAITING FOR BACKEND'),
             labelStyle: TextStyle(color: EFBSTheme.accent, fontSize: 9, fontWeight: FontWeight.w800),
