@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 class EFBSTheme {
-  static const Color background = Color(0xFF101214);
-  static const Color surface = Color(0xFF1B1F22);
+  static const Color background = Color(0xFF0B1424);
+  static const Color surface = Color(0xFF142238);
   static const Color accent = Color(0xFFF2C94C);
   static const Color secondaryText = Color(0xFF9CA3A8);
 
