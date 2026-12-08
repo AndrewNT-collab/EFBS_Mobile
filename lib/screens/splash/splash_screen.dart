@@ -1,5 +1,6 @@
 
 import 'dart:async';
+import '../../app/theme.dart';
 
 import 'package:flutter/material.dart';
 
@@ -70,8 +71,8 @@ class _SplashScreenState extends State<SplashScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF142238),
-              Color(0xFF0B1424),
+              EFBSTheme.surface,
+              EFBSTheme.background,
               Color(0xFF08101D),
             ],
           ),
@@ -101,7 +102,7 @@ class _SplashScreenState extends State<SplashScreen>
                           width: 112,
                           height: 112,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1B2D45),
+                            color: EFBSTheme.raised,
                             borderRadius: BorderRadius.circular(30),
                             border: Border.all(
                               color: const Color(0xFFF2C94C)
