@@ -8,8 +8,8 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  static const Color _background = Color(0xFF101214);
-  static const Color _surface = Color(0xFF1B1F22);
+  static const Color _background = Color(0xFF0B1424);
+  static const Color _surface = Color(0xFF142238);
   static const Color _accent = Color(0xFFF2C94C);
 
   String? _selectedMap;
@@ -213,7 +213,7 @@ class _MapCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF1B1F22),
+      color: const Color(0xFF142238),
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -293,7 +293,7 @@ class _AreaMarker extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: const Color(0xE6101214),
+            color: const Color(0xE60B1424),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: const Color(0xFFF2C94C), width: 1),
           ),
