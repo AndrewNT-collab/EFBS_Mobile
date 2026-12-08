@@ -54,9 +54,9 @@ class TrackerScreen extends StatefulWidget {
 }
 
 class _TrackerScreenState extends State<TrackerScreen> {
-  static const Color _background = EFBSTheme.background;
-  static const Color _surface = EFBSTheme.surface;
-  static const Color _raised = EFBSTheme.raised;
+  static Color get _background => EFBSTheme.background;
+  static Color get _surface => EFBSTheme.surface;
+  static Color get _raised => EFBSTheme.raised;
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
@@ -901,8 +901,8 @@ class _CommentsSheet extends StatefulWidget {
 }
 
 class _CommentsSheetState extends State<_CommentsSheet> {
-  static const Color _surface = EFBSTheme.surface;
-  static const Color _raised = EFBSTheme.raised;
+  static Color get _surface => EFBSTheme.surface;
+  static Color get _raised => EFBSTheme.raised;
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
