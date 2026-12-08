@@ -19,22 +19,10 @@ class _AccountScreenState extends State<AccountScreen> {
   String _page = 'overview';
 
   Future<void> _editName() async {
-    final c = TextEditingController(text: _displayName);
     final result = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: EFBSTheme.surface,
-        title: const Text('Edit Display Name'),
-        content: TextField(controller: c, autofocus: true, maxLength: 24,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'Enter display name')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('CANCEL')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('SAVE')),
-        ],
-      ),
+      builder: (_) => _EditDisplayNameDialog(initialName: _displayName),
     );
-    c.dispose();
     if (!mounted || result == null || result.isEmpty) return;
     setState(() => _displayName = result);
   }
@@ -347,5 +335,62 @@ class _Badge extends StatelessWidget {
       const SizedBox(height: 4),
       const Text('LOCKED', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 7, letterSpacing: .5)),
     ]),
+  );
+}
+
+
+class _EditDisplayNameDialog extends StatefulWidget {
+  const _EditDisplayNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditDisplayNameDialog> createState() => _EditDisplayNameDialogState();
+}
+
+class _EditDisplayNameDialogState extends State<_EditDisplayNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final value = _controller.text.trim();
+    if (value.isEmpty) return;
+    Navigator.of(context).pop(value);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: EFBSTheme.surface,
+    title: const Text('Edit Display Name'),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      maxLength: 24,
+      textCapitalization: TextCapitalization.words,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => _save(),
+      decoration: const InputDecoration(hintText: 'Enter display name'),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('CANCEL'),
+      ),
+      FilledButton(
+        onPressed: _save,
+        child: const Text('SAVE'),
+      ),
+    ],
   );
 }
