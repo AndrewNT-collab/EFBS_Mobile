@@ -11,9 +11,9 @@ class BlueprintDetailScreen extends StatelessWidget {
 
   final TrackerBlueprint blueprint;
 
-  static const Color _background = EFBSTheme.background;
-  static const Color _surface = EFBSTheme.surface;
-  static const Color _raised = EFBSTheme.raised;
+  static Color get _background => EFBSTheme.background;
+  static Color get _surface => EFBSTheme.surface;
+  static Color get _raised => EFBSTheme.raised;
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
