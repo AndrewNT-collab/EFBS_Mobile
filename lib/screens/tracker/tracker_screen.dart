@@ -343,7 +343,10 @@ class _TrackerScreenState extends State<TrackerScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [EFBSTheme.border, EFBSTheme.surfaceAlt],
+          colors: List<Color>.unmodifiable([
+            EFBSTheme.border,
+            EFBSTheme.surfaceAlt,
+          ]),
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
