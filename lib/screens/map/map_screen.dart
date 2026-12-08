@@ -102,7 +102,7 @@ class _MapScreenState extends State<MapScreen> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   return CustomPaint(
-                    painter: _MapArtworkPainter(),
+                    painter: _MapArtworkPainter(darkBlue: EFBSTheme.isDarkBlue),
                     child: Stack(
                       children: [
                         for (var i = 0; i < map.areas.length; i++)
@@ -327,14 +327,19 @@ class _AreaMarker extends StatelessWidget {
 }
 
 class _MapArtworkPainter extends CustomPainter {
+  const _MapArtworkPainter({required this.darkBlue});
+
+  final bool darkBlue;
+
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final background = Paint()..color = const Color(0xFF252D2B);
+    final background = Paint()
+      ..color = darkBlue ? const Color(0xFF172B3D) : const Color(0xFF252D2B);
     canvas.drawRect(rect, background);
 
     final terrain = Paint()
-      ..color = const Color(0xFF34433B)
+      ..color = darkBlue ? const Color(0xFF24445A) : const Color(0xFF34433B)
       ..style = PaintingStyle.fill;
     final path = Path()
       ..moveTo(0, size.height * 0.18)
@@ -351,7 +356,7 @@ class _MapArtworkPainter extends CustomPainter {
     canvas.drawPath(path, terrain);
 
     final contour = Paint()
-      ..color = const Color(0xFF71816A).withValues(alpha: 0.48)
+      ..color = (darkBlue ? const Color(0xFF6D9CB5) : const Color(0xFF71816A)).withValues(alpha: 0.48)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     for (var i = 0; i < 7; i++) {
@@ -370,7 +375,7 @@ class _MapArtworkPainter extends CustomPainter {
     }
 
     final river = Paint()
-      ..color = const Color(0xFF537F85)
+      ..color = darkBlue ? const Color(0xFF4F91B2) : const Color(0xFF537F85)
       ..style = PaintingStyle.stroke
       ..strokeWidth = size.width * 0.055
       ..strokeCap = StrokeCap.round;
@@ -396,5 +401,6 @@ class _MapArtworkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _MapArtworkPainter oldDelegate) =>
+      oldDelegate.darkBlue != darkBlue;
 }
