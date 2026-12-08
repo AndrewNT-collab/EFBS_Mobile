@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../app/theme.dart';
 
 import 'package:flutter/material.dart';
 
@@ -53,9 +54,9 @@ class TrackerScreen extends StatefulWidget {
 }
 
 class _TrackerScreenState extends State<TrackerScreen> {
-  static const Color _background = Color(0xFF0B1424);
-  static const Color _surface = Color(0xFF142238);
-  static const Color _raised = Color(0xFF1B2D45);
+  static const Color _background = EFBSTheme.background;
+  static const Color _surface = EFBSTheme.surface;
+  static const Color _raised = EFBSTheme.raised;
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
@@ -342,7 +343,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF24364D), Color(0xFF172940)],
+          colors: [EFBSTheme.border, EFBSTheme.surfaceAlt],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -900,8 +901,8 @@ class _CommentsSheet extends StatefulWidget {
 }
 
 class _CommentsSheetState extends State<_CommentsSheet> {
-  static const Color _surface = Color(0xFF142238);
-  static const Color _raised = Color(0xFF1B2D45);
+  static const Color _surface = EFBSTheme.surface;
+  static const Color _raised = EFBSTheme.raised;
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
@@ -1158,7 +1159,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                         onPressed: _postComment,
                         style: IconButton.styleFrom(
                           backgroundColor: _accent,
-                          foregroundColor: const Color(0xFF0B1424),
+                          foregroundColor: EFBSTheme.background,
                           fixedSize: const Size(36, 36),
                         ),
                         icon: const Icon(Icons.send_rounded, size: 17),
