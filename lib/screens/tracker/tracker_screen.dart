@@ -819,249 +819,24 @@ class _TrackerScreenState extends State<TrackerScreen> {
   }
 
   Future<void> _openComments(TrackerBlueprint blueprint) async {
-    final controller = TextEditingController();
-    final sheetMaxHeight = MediaQuery.sizeOf(context).height * 0.72;
-
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      constraints: BoxConstraints(maxHeight: sheetMaxHeight),
-      backgroundColor: _surface,
+      backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.72),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      builder: (sheetContext) => _CommentsSheet(
+        blueprintName: blueprint.outputName,
+        comments: List<String>.of(_comments[blueprint.id] ?? const []),
+        onPost: (value) {
+          if (!mounted) return;
+          setState(() {
+            _comments.putIfAbsent(blueprint.id, () => []).add(value);
+          });
+        },
       ),
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (sheetContext, refreshSheet) {
-            final comments = _comments[blueprint.id] ?? const <String>[];
-            return SizedBox(
-              height: sheetMaxHeight,
-              child: Column(
-                  children: [
-                    const SizedBox(height: 10),
-                    Container(
-                      width: 38,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.white24,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 17, 18, 14),
-                      child: Row(
-                        children: [
-                          const Expanded(
-                            child: Text(
-                              'Comments',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${comments.length}',
-                            style: const TextStyle(
-                              color: _muted,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          const Icon(Icons.chat_bubble_outline_rounded,
-                              color: _muted, size: 16),
-                        ],
-                      ),
-                    ),
-                    Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
-                    Expanded(
-                      child: comments.isEmpty
-                          ? Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(28),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      width: 62,
-                                      height: 62,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        border: Border.all(color: _accent, width: 1.5),
-                                      ),
-                                      child: const Icon(Icons.chat_bubble_outline_rounded,
-                                          color: _accent, size: 27),
-                                    ),
-                                    const SizedBox(height: 13),
-                                    const Text(
-                                      'No comments yet',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 5),
-                                    const Text(
-                                      'Start the conversation about this blueprint.',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(color: _muted, fontSize: 11),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-                              itemCount: comments.length,
-                              separatorBuilder: (_, _) => const SizedBox(height: 18),
-                              itemBuilder: (context, index) {
-                                final comment = comments[index];
-                                return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      width: 36,
-                                      height: 36,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: _accent.withValues(alpha: 0.16),
-                                        border: Border.all(
-                                            color: _accent.withValues(alpha: 0.35)),
-                                      ),
-                                      child: const Center(
-                                        child: Text(
-                                          'A',
-                                          style: TextStyle(
-                                            color: _accent,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w900,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                const TextSpan(
-                                                  text: 'You  ',
-                                                  style: TextStyle(
-                                                    color: Colors.white,
-                                                    fontWeight: FontWeight.w800,
-                                                    fontSize: 11,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: comment,
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 11,
-                                                    height: 1.45,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(height: 6),
-                                          const Text(
-                                            'Just now',
-                                            style: TextStyle(
-                                                color: _muted, fontSize: 9),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                    ),
-                    Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 11, 14, 13),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _accent.withValues(alpha: 0.16),
-                            ),
-                            child: const Center(
-                              child: Text('A', style: TextStyle(
-                                color: _accent,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 12,
-                              )),
-                            ),
-                          ),
-                          const SizedBox(width: 9),
-                          Expanded(
-                            child: TextField(
-                              controller: controller,
-                              minLines: 1,
-                              maxLines: 4,
-                              textCapitalization: TextCapitalization.sentences,
-                              style: const TextStyle(color: Colors.white, fontSize: 12),
-                              decoration: InputDecoration(
-                                hintText: 'Add a comment...',
-                                hintStyle: const TextStyle(color: _muted, fontSize: 11),
-                                filled: true,
-                                fillColor: _raised,
-                                contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 10),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(22),
-                                  borderSide: BorderSide.none,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 7),
-                          IconButton(
-                            tooltip: 'Post comment',
-                            onPressed: () {
-                              final value = controller.text.trim();
-                              if (value.isEmpty) return;
-                              setState(() {
-                                _comments.putIfAbsent(blueprint.id, () => []).add(value);
-                              });
-                              controller.clear();
-                              FocusScope.of(sheetContext).unfocus();
-                              refreshSheet(() {});
-                            },
-                            style: IconButton.styleFrom(
-                              backgroundColor: _accent,
-                              foregroundColor: _background,
-                              fixedSize: const Size(36, 36),
-                            ),
-                            icon: const Icon(Icons.send_rounded, size: 17),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-            );
-          },
-        );
-      },
     );
-
-    controller.dispose();
   }
-
 
   void _showBlueprintDetails(TrackerBlueprint blueprint) {
     Navigator.of(context).push(
@@ -1099,3 +874,294 @@ class _EmptyTrackerState extends StatelessWidget {
     );
   }
 }
+class _CommentsSheet extends StatefulWidget {
+  const _CommentsSheet({
+    required this.blueprintName,
+    required this.comments,
+    required this.onPost,
+  });
+
+  final String blueprintName;
+  final List<String> comments;
+  final ValueChanged<String> onPost;
+
+  @override
+  State<_CommentsSheet> createState() => _CommentsSheetState();
+}
+
+class _CommentsSheetState extends State<_CommentsSheet> {
+  static const Color _surface = Color(0xFF1B1F22);
+  static const Color _raised = Color(0xFF252B2F);
+  static const Color _accent = Color(0xFFF2C94C);
+  static const Color _muted = Color(0xFF9CA3A8);
+
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+    _focusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _postComment() {
+    final value = _controller.text.trim();
+    if (value.isEmpty) return;
+    widget.onPost(value);
+    _controller.clear();
+    _focusNode.unfocus();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final keyboardInset = media.viewInsets.bottom;
+    final availableHeight = media.size.height - keyboardInset;
+    final sheetHeight = (availableHeight * 0.72).clamp(260.0, availableHeight);
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: keyboardInset),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: SizedBox(
+          height: sheetHeight,
+          child: Material(
+            color: _surface,
+            clipBehavior: Clip.antiAlias,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+            child: Column(
+              children: [
+                const SizedBox(height: 10),
+                Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 13),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Comments',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${widget.comments.length}',
+                        style: const TextStyle(
+                          color: _muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.chat_bubble_outline_rounded,
+                          color: _muted, size: 16),
+                    ],
+                  ),
+                ),
+                Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+                Expanded(
+                  child: widget.comments.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 58,
+                                  height: 58,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: _accent, width: 1.5),
+                                  ),
+                                  child: const Icon(
+                                    Icons.chat_bubble_outline_rounded,
+                                    color: _accent,
+                                    size: 25,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                const Text(
+                                  'No comments yet',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                const Text(
+                                  'Start the conversation about this blueprint.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: _muted, fontSize: 11),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          padding: const EdgeInsets.fromLTRB(16, 15, 16, 18),
+                          itemCount: widget.comments.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 17),
+                          itemBuilder: (context, index) {
+                            final comment = widget.comments[index];
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  width: 35,
+                                  height: 35,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: _accent.withValues(alpha: 0.16),
+                                    border: Border.all(
+                                      color: _accent.withValues(alpha: 0.35),
+                                    ),
+                                  ),
+                                  child: const Center(
+                                    child: Text(
+                                      'A',
+                                      style: TextStyle(
+                                        color: _accent,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            const TextSpan(
+                                              text: 'You  ',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 11,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: comment,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 11,
+                                                height: 1.45,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      const Text(
+                                        'Just now',
+                                        style: TextStyle(color: _muted, fontSize: 9),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                ),
+                Divider(height: 1, color: Colors.white.withValues(alpha: 0.08)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(13, 10, 13, 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _accent.withValues(alpha: 0.16),
+                        ),
+                        child: const Center(
+                          child: Text(
+                            'A',
+                            style: TextStyle(
+                              color: _accent,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: TextField(
+                          controller: _controller,
+                          focusNode: _focusNode,
+                          minLines: 1,
+                          maxLines: 4,
+                          textCapitalization: TextCapitalization.sentences,
+                          textInputAction: TextInputAction.newline,
+                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                          decoration: InputDecoration(
+                            hintText: 'Add a comment...',
+                            hintStyle: const TextStyle(color: _muted, fontSize: 11),
+                            filled: true,
+                            fillColor: _raised,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(22),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 7),
+                      IconButton(
+                        tooltip: 'Post comment',
+                        onPressed: _postComment,
+                        style: IconButton.styleFrom(
+                          backgroundColor: _accent,
+                          foregroundColor: const Color(0xFF101214),
+                          fixedSize: const Size(36, 36),
+                        ),
+                        icon: const Icon(Icons.send_rounded, size: 17),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
