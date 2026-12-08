@@ -77,9 +77,9 @@ class _ProfileHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -87,97 +87,86 @@ class _ProfileHero extends StatelessWidget {
         ),
         border: Border.all(color: EFBSTheme.accent.withValues(alpha: 0.24)),
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            right: -8,
-            top: -12,
-            child: Icon(
-              Icons.person_pin_rounded,
-              size: 112,
-              color: Colors.white.withValues(alpha: 0.045),
-            ),
-          ),
-          Column(
+          Row(
             children: [
               Container(
-                width: 86,
-                height: 86,
+                width: 66,
+                height: 66,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: EFBSTheme.accent.withValues(alpha: 0.12),
                   border: Border.all(
-                    color: EFBSTheme.accent.withValues(alpha: 0.75),
-                    width: 2,
+                    color: EFBSTheme.accent.withValues(alpha: 0.8),
+                    width: 1.8,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: EFBSTheme.accent.withValues(alpha: 0.10),
-                      blurRadius: 22,
-                    ),
-                  ],
                 ),
                 child: const Icon(
                   Icons.person_rounded,
                   color: EFBSTheme.accent,
-                  size: 43,
+                  size: 34,
                 ),
               ),
-              const SizedBox(height: 15),
-              const Text(
-                'OPERATOR PROFILE',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.1,
-                ),
-              ),
-              const SizedBox(height: 7),
-              Text(
-                'Your profile information will be displayed here.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: EFBSTheme.secondaryText,
-                  fontSize: 12,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 15),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: EFBSTheme.accent.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: EFBSTheme.accent.withValues(alpha: 0.25),
-                  ),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.hourglass_empty_rounded,
-                      color: EFBSTheme.accent,
-                      size: 13,
-                    ),
-                    SizedBox(width: 6),
-                    Text(
-                      'PROFILE DATA NOT AVAILABLE',
+                    const Text(
+                      'OPERATOR PROFILE',
                       style: TextStyle(
-                        color: EFBSTheme.accent,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.7,
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Your operator identity will appear here.',
+                      style: TextStyle(
+                        color: EFBSTheme.secondaryText,
+                        fontSize: 10,
+                        height: 1.4,
                       ),
                     ),
                   ],
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: EFBSTheme.accent.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(
+                color: EFBSTheme.accent.withValues(alpha: 0.25),
+              ),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.hourglass_empty_rounded,
+                  color: EFBSTheme.accent,
+                  size: 12,
+                ),
+                SizedBox(width: 6),
+                Text(
+                  'PROFILE DATA NOT AVAILABLE',
+                  style: TextStyle(
+                    color: EFBSTheme.accent,
+                    fontSize: 8,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.55,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
