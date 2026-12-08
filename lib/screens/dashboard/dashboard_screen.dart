@@ -182,7 +182,11 @@ class DashboardScreen extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [EFBSTheme.border, EFBSTheme.surfaceAlt, EFBSTheme.deepSurface],
+          colors: List<Color>.unmodifiable([
+            EFBSTheme.border,
+            EFBSTheme.surfaceAlt,
+            EFBSTheme.deepSurface,
+          ]),
         ),
         border: Border.all(color: _accent.withValues(alpha: 0.2)),
       ),
