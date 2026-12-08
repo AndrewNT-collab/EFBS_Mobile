@@ -225,7 +225,7 @@ class _MapCard extends StatelessWidget {
             SizedBox(
               height: 164,
               width: double.infinity,
-              child: CustomPaint(painter: _MapArtworkPainter()),
+              child: CustomPaint(painter: _MapArtworkPainter(darkBlue: EFBSTheme.isDarkBlue)),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
