@@ -4,7 +4,7 @@ import '../../app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:efps_project/screens/tracker/tracker_screen.dart';
+import 'package:efbs_mobile/screens/tracker/tracker_screen.dart';
 
 class BlueprintDetailScreen extends StatelessWidget {
   const BlueprintDetailScreen({super.key, required this.blueprint});
