@@ -48,9 +48,9 @@ class DashboardScreen extends StatelessWidget {
     this.onOpenBlueprint,
   });
 
-  static const Color _background = Color(0xFF101214);
-  static const Color _surface = Color(0xFF1B1F22);
-  static const Color _surfaceRaised = Color(0xFF242A2E);
+  static const Color _background = Color(0xFF0B1424);
+  static const Color _surface = Color(0xFF142238);
+  static const Color _surfaceRaised = Color(0xFF1B2D45);
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
@@ -181,7 +181,7 @@ class DashboardScreen extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF343B3D), Color(0xFF202629), Color(0xFF191E21)],
+          colors: [Color(0xFF24364D), Color(0xFF1A2A40), Color(0xFF132238)],
         ),
         border: Border.all(color: _accent.withValues(alpha: 0.2)),
       ),
