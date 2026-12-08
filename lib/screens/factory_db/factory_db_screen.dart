@@ -30,9 +30,9 @@ class FactoryDBScreen extends StatefulWidget {
 }
 
 class _FactoryDBScreenState extends State<FactoryDBScreen> {
-  static const Color _background = Color(0xFF101214);
-  static const Color _surface = Color(0xFF1B1F22);
-  static const Color _raised = Color(0xFF252B2F);
+  static const Color _background = Color(0xFF0B1424);
+  static const Color _surface = Color(0xFF142238);
+  static const Color _raised = Color(0xFF1B2D45);
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
@@ -238,7 +238,7 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF30383A), Color(0xFF1B2225)],
+          colors: [Color(0xFF24364D), Color(0xFF172940)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
