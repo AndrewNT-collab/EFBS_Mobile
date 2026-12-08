@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../tracker/tracker_screen.dart';
+import '../tracker/blueprint_detail_screen.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key, required this.onLogout, required this.onThemeChanged, required this.likedBlueprints, required this.savedBlueprints, required this.commentHistory});
@@ -27,37 +28,50 @@ class _AccountScreenState extends State<AccountScreen> {
     setState(() => _displayName = result);
   }
 
-  String get _themeName => switch (_themeMode) {
-    ThemeMode.system => 'Follow System', ThemeMode.light => 'Dark Blue', ThemeMode.dark => 'Dark',
-  };
+  String get _themeName => _themeMode == ThemeMode.light ? 'Dark Blue' : 'Dark';
 
   Future<void> _themePicker() async {
-    final value = await showModalBottomSheet<ThemeMode>(
-      context: context, backgroundColor: EFBSTheme.surface, showDragHandle: true,
-      builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const ListTile(title: Text('Appearance'), subtitle: Text('Choose your preferred theme')),
-        RadioGroup<ThemeMode>(
-          groupValue: _themeMode,
-          onChanged: (value) => Navigator.pop(ctx, value),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            for (final mode in ThemeMode.values)
-              RadioListTile<ThemeMode>(
-                value: mode,
-                activeColor: EFBSTheme.accent,
-                title: Text(switch (mode) {
-                  ThemeMode.system => 'Follow System',
-                  ThemeMode.light => 'Dark Blue',
-                  ThemeMode.dark => 'Dark',
-                }),
-              ),
-          ]),
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: EFBSTheme.surface,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text('Appearance'),
+              subtitle: Text('Choose your preferred theme'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.dark_mode_rounded),
+              title: const Text('Dark'),
+              trailing: _themeMode == ThemeMode.dark
+                  ? const Icon(Icons.check_circle, color: EFBSTheme.accent)
+                  : null,
+              onTap: () {
+                setState(() => _themeMode = ThemeMode.dark);
+                widget.onThemeChanged(ThemeMode.dark);
+                Navigator.pop(sheetContext);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.nightlight_round),
+              title: const Text('Dark Blue'),
+              trailing: _themeMode == ThemeMode.light
+                  ? const Icon(Icons.check_circle, color: EFBSTheme.accent)
+                  : null,
+              onTap: () {
+                setState(() => _themeMode = ThemeMode.light);
+                widget.onThemeChanged(ThemeMode.light);
+                Navigator.pop(sheetContext);
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
         ),
-      ])),
+      ),
     );
-    if (value != null && mounted) {
-      setState(() => _themeMode = value);
-      widget.onThemeChanged(value);
-    }
   }
 
   Future<void> _logout() async {
@@ -188,13 +202,13 @@ class _AccountScreenState extends State<AccountScreen> {
         decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.white.withValues(alpha: .06))),
         child: const Row(children: [
-          Expanded(child: _Badge(label: 'BADGE 01')), SizedBox(width: 9),
-          Expanded(child: _Badge(label: 'BADGE 02')), SizedBox(width: 9),
-          Expanded(child: _Badge(label: 'BADGE 03')),
+          Expanded(child: _Badge(label: 'GUEST')), SizedBox(width: 9),
+          Expanded(child: _Badge(label: 'OPERATOR')), SizedBox(width: 9),
+          Expanded(child: _Badge(label: 'ADMIN')),
         ]),
       ),
       const SizedBox(height: 12),
-      const Text('Badges are assigned by EFBS and appear beside your operator name when available.',
+      const Text('Your account role determines which operator badge is displayed.',
         style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 10, height: 1.45)),
     ],
   );
@@ -237,15 +251,35 @@ class _AccountScreenState extends State<AccountScreen> {
       return ListView(key: ValueKey(_page), padding: const EdgeInsets.all(16), children: [
         Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 12), child: Text('${collection.length} blueprints', style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11))),
         for (final blueprint in collection)
-          Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: .06))),
-            child: Row(children: [
-              const Icon(Icons.grid_view_rounded, color: EFBSTheme.accent, size: 22), const SizedBox(width: 12),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(blueprint.outputName, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4), Text('${blueprint.area} • ${blueprint.craftTime}', style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 10)),
-              ])),
-            ])),
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            decoration: BoxDecoration(
+              color: EFBSTheme.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: .06)),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => BlueprintDetailScreen(blueprint: blueprint),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(children: [
+                  const Icon(Icons.grid_view_rounded, color: EFBSTheme.accent, size: 22),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(blueprint.outputName, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text('${blueprint.area} • ${blueprint.craftTime}', style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 10)),
+                  ])),
+                  const Icon(Icons.chevron_right_rounded, color: EFBSTheme.secondaryText, size: 18),
+                ]),
+              ),
+            ),
+          ),
       ]);
     }
     final data = switch (_page) {
@@ -331,9 +365,9 @@ class _Badge extends StatelessWidget {
     child: Column(children: [
       const Icon(Icons.verified_rounded, color: EFBSTheme.accent, size: 25),
       const SizedBox(height: 7),
-      Text(label, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
+      Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
-      const Text('LOCKED', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 7, letterSpacing: .5)),
+      const Text('ROLE', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 7, letterSpacing: .5)),
     ]),
   );
 }
