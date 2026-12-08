@@ -7,6 +7,12 @@ import 'blueprint_upload_screen.dart';
 
 /// Presentation model for Tracker entries. Replace the preview records with
 /// API data when the EFBS backend is connected.
+class TrackerComment {
+  const TrackerComment({required this.blueprintName, required this.text});
+  final String blueprintName;
+  final String text;
+}
+
 class TrackerBlueprint {
   const TrackerBlueprint({
     required this.id,
@@ -39,7 +45,7 @@ class TrackerBlueprint {
 
 class TrackerScreen extends StatefulWidget {
   const TrackerScreen({super.key, required this.onCollectionsChanged});
-  final void Function(List<TrackerBlueprint> liked, List<TrackerBlueprint> saved) onCollectionsChanged;
+  final void Function(List<TrackerBlueprint> liked, List<TrackerBlueprint> saved, List<TrackerComment> comments) onCollectionsChanged;
 
   @override
   State<TrackerScreen> createState() => _TrackerScreenState();
@@ -153,6 +159,11 @@ class _TrackerScreenState extends State<TrackerScreen> {
     widget.onCollectionsChanged(
       all.where((item) => _likedBlueprints.contains(item.id)).toList(),
       all.where((item) => _savedBlueprints.contains(item.id)).toList(),
+      [
+        for (final item in all)
+          for (final comment in (_comments[item.id] ?? const <String>[]))
+            TrackerComment(blueprintName: item.outputName, text: comment),
+      ],
     );
   }
 
@@ -843,6 +854,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
           if (!mounted) return;
           setState(() {
             _comments.putIfAbsent(blueprint.id, () => []).add(value);
+            _notifyCollections();
           });
         },
       ),
