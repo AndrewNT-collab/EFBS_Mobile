@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
@@ -11,22 +10,34 @@ import '../screens/tracker/tracker_screen.dart';
 import '../screens/account/account_screen.dart';
 import '../widgets/app_bottom_nav.dart';
 
-class EFBSApp extends StatelessWidget {
+class EFBSApp extends StatefulWidget {
   const EFBSApp({super.key});
+
+  @override
+  State<EFBSApp> createState() => _EFBSAppState();
+}
+
+class _EFBSAppState extends State<EFBSApp> {
+  ThemeMode _themeMode = ThemeMode.dark;
+
+  void _setThemeMode(ThemeMode mode) => setState(() => _themeMode = mode);
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Endfield Blueprint System',
       debugShowCheckedModeBanner: false,
-      theme: EFBSTheme.darkTheme,
-      home: const AppFlow(),
+      theme: EFBSTheme.lightTheme,
+      darkTheme: EFBSTheme.darkTheme,
+      themeMode: _themeMode,
+      home: AppFlow(onThemeChanged: _setThemeMode),
     );
   }
 }
 
 class AppFlow extends StatefulWidget {
-  const AppFlow({super.key});
+  const AppFlow({super.key, required this.onThemeChanged});
+  final ValueChanged<ThemeMode> onThemeChanged;
 
   @override
   State<AppFlow> createState() => _AppFlowState();
@@ -36,38 +47,30 @@ class _AppFlowState extends State<AppFlow> {
   bool _showSplash = true;
   bool _enteredApp = false;
 
-  void _finishSplash() {
-    setState(() {
-      _showSplash = false;
-    });
-  }
-
-  void _continueAsGuest() {
-    setState(() {
-      _enteredApp = true;
-    });
-  }
+  void _finishSplash() => setState(() => _showSplash = false);
+  void _continueAsGuest() => setState(() => _enteredApp = true);
+  void _logout() => setState(() => _enteredApp = false);
 
   @override
   Widget build(BuildContext context) {
-    if (_showSplash) {
-      return SplashScreen(
-        onFinished: _finishSplash,
-      );
-    }
-
-    if (!_enteredApp) {
-      return LoginScreen(
-        onContinueAsGuest: _continueAsGuest,
-      );
-    }
-
-    return const MainNavigation();
+    if (_showSplash) return SplashScreen(onFinished: _finishSplash);
+    if (!_enteredApp) return LoginScreen(onContinueAsGuest: _continueAsGuest);
+    return MainNavigation(
+      onLogout: _logout,
+      onThemeChanged: widget.onThemeChanged,
+    );
   }
 }
 
 class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
+  const MainNavigation({
+    super.key,
+    required this.onLogout,
+    required this.onThemeChanged,
+  });
+
+  final VoidCallback onLogout;
+  final ValueChanged<ThemeMode> onThemeChanged;
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -76,36 +79,23 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
 
-  void _navigateTo(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
-  void _logout() {
-    setState(() {
-      _selectedIndex = 0;
-    });
-    // The current app flow is guest-only until Discord OAuth is connected.
-  }
+  void _navigateTo(int index) => setState(() => _selectedIndex = index);
 
   @override
   Widget build(BuildContext context) {
     final screens = [
-      DashboardScreen(
-        onNavigate: _navigateTo,
-      ),
+      DashboardScreen(onNavigate: _navigateTo),
       const FactoryDBScreen(),
       const MapScreen(),
       const TrackerScreen(),
-      AccountScreen(onLogout: _logout),
+      AccountScreen(
+        onLogout: widget.onLogout,
+        onThemeChanged: widget.onThemeChanged,
+      ),
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: screens,
-      ),
+      body: IndexedStack(index: _selectedIndex, children: screens),
       bottomNavigationBar: AppBottomNav(
         currentIndex: _selectedIndex,
         onTap: _navigateTo,
