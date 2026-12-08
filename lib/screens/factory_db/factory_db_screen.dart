@@ -239,7 +239,10 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [EFBSTheme.border, EFBSTheme.surfaceAlt],
+          colors: List<Color>.unmodifiable([
+            EFBSTheme.border,
+            EFBSTheme.surfaceAlt,
+          ]),
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
