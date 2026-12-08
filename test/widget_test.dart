@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:efps_project/app/app.dart';
+import 'package:efbs_mobile/app/app.dart';
 import 'package:flutter/material.dart';
 
 void main() {
