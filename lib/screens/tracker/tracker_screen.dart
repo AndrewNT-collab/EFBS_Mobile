@@ -8,9 +8,10 @@ import 'blueprint_upload_screen.dart';
 /// Presentation model for Tracker entries. Replace the preview records with
 /// API data when the EFBS backend is connected.
 class TrackerComment {
-  const TrackerComment({required this.blueprintName, required this.text});
+  const TrackerComment({required this.blueprintName, required this.text, required this.blueprint});
   final String blueprintName;
   final String text;
+  final TrackerBlueprint blueprint;
 }
 
 class TrackerBlueprint {
@@ -162,7 +163,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
       [
         for (final item in all)
           for (final comment in (_comments[item.id] ?? const <String>[]))
-            TrackerComment(blueprintName: item.outputName, text: comment),
+            TrackerComment(blueprintName: item.outputName, text: comment, blueprint: item),
       ],
     );
   }
