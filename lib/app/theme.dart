@@ -27,7 +27,7 @@ class EFBSTheme {
       brightness: Brightness.dark,
       scaffoldBackgroundColor: bg,
       canvasColor: bg,
-      dialogBackgroundColor: card,
+      dialogTheme: DialogThemeData(backgroundColor: card),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: card,
         surfaceTintColor: Colors.transparent,
