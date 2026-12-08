@@ -29,8 +29,8 @@ class BlueprintUploadScreen extends StatefulWidget {
 }
 
 class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
-  static const Color _background = EFBSTheme.background;
-  static const Color _surface = EFBSTheme.surface;
+  static Color get _background => EFBSTheme.background;
+  static Color get _surface => EFBSTheme.surface;
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
