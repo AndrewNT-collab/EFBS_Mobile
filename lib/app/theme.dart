@@ -1,62 +1,78 @@
 import 'package:flutter/material.dart';
 
 class EFBSTheme {
-  // Default Dark appearance.
-  static const Color background = Color(0xFF101214);
-  static const Color surface = Color(0xFF1B1F22);
+  static bool _darkBlue = false;
+
+  static void applyMode(ThemeMode mode) {
+    _darkBlue = mode == ThemeMode.light;
+  }
+
+  static Color get background => _darkBlue ? const Color(0xFF0B1424) : const Color(0xFF101214);
+  static Color get surface => _darkBlue ? const Color(0xFF142238) : const Color(0xFF1B1F22);
+  static Color get raised => _darkBlue ? const Color(0xFF1B2D45) : const Color(0xFF252B2F);
+  static Color get border => _darkBlue ? const Color(0xFF24364D) : const Color(0xFF343B3D);
+  static Color get surfaceAlt => _darkBlue ? const Color(0xFF172940) : const Color(0xFF202629);
+  static Color get deepSurface => _darkBlue ? const Color(0xFF132238) : const Color(0xFF191E21);
   static const Color accent = Color(0xFFF2C94C);
   static const Color secondaryText = Color(0xFF9CA3A8);
 
-  static final ThemeData darkTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.dark,
-    scaffoldBackgroundColor: background,
-    colorScheme: const ColorScheme.dark(
-      primary: accent,
-      secondary: accent,
-      surface: surface,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: background,
-      foregroundColor: Colors.white,
-      elevation: 0,
-      centerTitle: false,
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: surface,
-      indicatorColor: accent.withValues(alpha: 0.18),
-      labelTextStyle: WidgetStateProperty.all(
-        const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-      ),
-    ),
-  );
+  static ThemeData get darkTheme => _buildTheme(false);
+  static ThemeData get lightTheme => _buildTheme(true);
 
-  // Dark Blue appearance (selected with ThemeMode.light in the current app flow).
-  static final ThemeData lightTheme = ThemeData(
-    useMaterial3: true,
-    brightness: Brightness.dark,
-    scaffoldBackgroundColor: const Color(0xFF0B1424),
-    colorScheme: const ColorScheme.dark(
-      primary: accent,
-      secondary: accent,
-      surface: Color(0xFF142238),
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Color(0xFF0B1424),
-      foregroundColor: Colors.white,
-      elevation: 0,
-      centerTitle: false,
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: const Color(0xFF142238),
-      indicatorColor: const Color(0x33F2C94C),
-      labelTextStyle: WidgetStateProperty.all(
-        const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
+  static ThemeData _buildTheme(bool blue) {
+    final bg = blue ? const Color(0xFF0B1424) : const Color(0xFF101214);
+    final card = blue ? const Color(0xFF142238) : const Color(0xFF1B1F22);
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: bg,
+      canvasColor: bg,
+      dialogBackgroundColor: card,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: card,
+        surfaceTintColor: Colors.transparent,
+        modalBackgroundColor: card,
+      ),
+      cardTheme: CardThemeData(
+        color: card,
+        surfaceTintColor: Colors.transparent,
+      ),
+      colorScheme: ColorScheme.dark(
+        primary: accent,
+        secondary: accent,
+        surface: card,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: bg,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: card,
+        indicatorColor: accent.withValues(alpha: .18),
+        surfaceTintColor: Colors.transparent,
+        labelTextStyle: WidgetStateProperty.all(
+          const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white),
         ),
       ),
-    ),
-  );
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: blue ? const Color(0xFF1B2D45) : const Color(0xFF252B2F),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: blue ? const Color(0xFF1B2D45) : const Color(0xFF252B2F),
+          foregroundColor: Colors.white,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: const Color(0xFF101214),
+        ),
+      ),
+    );
+  }
 }
