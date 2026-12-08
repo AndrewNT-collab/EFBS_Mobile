@@ -80,11 +80,13 @@ class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
   List<TrackerBlueprint> _likedBlueprints = [];
   List<TrackerBlueprint> _savedBlueprints = [];
+  List<TrackerComment> _commentHistory = [];
 
-  void _updateCollections(List<TrackerBlueprint> liked, List<TrackerBlueprint> saved) {
+  void _updateCollections(List<TrackerBlueprint> liked, List<TrackerBlueprint> saved, List<TrackerComment> comments) {
     setState(() {
       _likedBlueprints = liked;
       _savedBlueprints = saved;
+      _commentHistory = comments;
     });
   }
 
@@ -102,6 +104,7 @@ class _MainNavigationState extends State<MainNavigation> {
         onThemeChanged: widget.onThemeChanged,
         likedBlueprints: _likedBlueprints,
         savedBlueprints: _savedBlueprints,
+        commentHistory: _commentHistory,
       ),
     ];
 
