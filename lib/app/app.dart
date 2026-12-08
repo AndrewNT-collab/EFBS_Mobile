@@ -20,7 +20,10 @@ class EFBSApp extends StatefulWidget {
 class _EFBSAppState extends State<EFBSApp> {
   ThemeMode _themeMode = ThemeMode.dark;
 
-  void _setThemeMode(ThemeMode mode) => setState(() => _themeMode = mode);
+  void _setThemeMode(ThemeMode mode) {
+    EFBSTheme.applyMode(mode);
+    setState(() => _themeMode = mode);
+  }
 
   @override
   Widget build(BuildContext context) {
