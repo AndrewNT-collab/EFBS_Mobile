@@ -31,44 +31,49 @@ class _AccountScreenState extends State<AccountScreen> {
   String get _themeName => _themeMode == ThemeMode.light ? 'Dark Blue' : 'Dark';
 
   Future<void> _themePicker() async {
-    await showModalBottomSheet<void>(
+    final selected = await showModalBottomSheet<ThemeMode>(
       context: context,
       backgroundColor: EFBSTheme.surface,
       showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ListTile(
-              title: Text('Appearance'),
-              subtitle: Text('Choose your preferred theme'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.dark_mode_rounded),
-              title: const Text('Dark'),
-              trailing: _themeMode == ThemeMode.dark
-                  ? const Icon(Icons.check_circle, color: EFBSTheme.accent)
-                  : null,
-              onTap: () {
-                setState(() => _themeMode = ThemeMode.dark);
-                widget.onThemeChanged(ThemeMode.dark);
-                Navigator.pop(sheetContext);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.nightlight_round),
-              title: const Text('Dark Blue'),
-              trailing: _themeMode == ThemeMode.light
-                  ? const Icon(Icons.check_circle, color: EFBSTheme.accent)
-                  : null,
-              onTap: () {
-                setState(() => _themeMode = ThemeMode.light);
-                widget.onThemeChanged(ThemeMode.light);
-                Navigator.pop(sheetContext);
-              },
-            ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const ListTile(title: Text('Appearance', style: TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text('Choose your preferred theme')),
+            _themeOption(ctx, ThemeMode.dark, 'Dark', 'Classic charcoal and gold', Icons.dark_mode_rounded),
             const SizedBox(height: 8),
-          ],
+            _themeOption(ctx, ThemeMode.light, 'Dark Blue', 'Deep navy and gold', Icons.water_rounded),
+          ]),
+        ),
+      ),
+    );
+    if (selected != null && mounted) {
+      setState(() => _themeMode = selected);
+      widget.onThemeChanged(selected);
+    }
+  }
+
+  Widget _themeOption(BuildContext ctx, ThemeMode mode, String label, String subtitle, IconData icon) {
+    final selected = _themeMode == mode;
+    return Material(
+      color: selected ? EFBSTheme.accent.withValues(alpha: .12) : Colors.white.withValues(alpha: .035),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => Navigator.of(ctx).pop(mode),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          child: Row(children: [
+            Icon(icon, color: EFBSTheme.accent), const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 3),
+              Text(subtitle, style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 10)),
+            ])),
+            Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off,
+              color: selected ? EFBSTheme.accent : EFBSTheme.secondaryText, size: 20),
+          ]),
         ),
       ),
     );
@@ -204,7 +209,7 @@ class _AccountScreenState extends State<AccountScreen> {
         child: const Row(children: [
           Expanded(child: _Badge(label: 'GUEST')), SizedBox(width: 9),
           Expanded(child: _Badge(label: 'OPERATOR')), SizedBox(width: 9),
-          Expanded(child: _Badge(label: 'ADMIN')),
+          Expanded(child: _Badge(label: 'ENDMINISTRATOR')),
         ]),
       ),
       const SizedBox(height: 12),
@@ -239,11 +244,26 @@ class _AccountScreenState extends State<AccountScreen> {
             Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: Colors.white.withValues(alpha: .06))),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(comment.blueprintName, style: const TextStyle(color: EFBSTheme.accent, fontSize: 11, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 7),
-                Text(comment.text, style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4)),
-              ])),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => BlueprintDetailScreen(blueprint: comment.blueprint),
+                  )),
+                  child: Padding(
+                    padding: const EdgeInsets.all(0),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Expanded(child: Text(comment.blueprintName, style: const TextStyle(color: EFBSTheme.accent, fontSize: 11, fontWeight: FontWeight.w800))),
+                        const Icon(Icons.chevron_right_rounded, color: EFBSTheme.secondaryText, size: 18),
+                      ]),
+                      const SizedBox(height: 7),
+                      Text(comment.text, style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4)),
+                    ]),
+                  ),
+                ),
+              )),
         ]);
     }
     final collection = _page == 'saved' ? widget.savedBlueprints : widget.likedBlueprints;
