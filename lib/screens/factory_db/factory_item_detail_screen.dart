@@ -12,7 +12,7 @@ class FactoryItemDetailScreen extends StatelessWidget {
   static Color get _surface => EFBSTheme.surface;
   static Color get _raised => EFBSTheme.raised;
   static const Color _accent = Color(0xFFF2C94C);
-  static const Color _muted = Color(0xFF9CA3A8);
+  static Color get _muted => EFBSTheme.secondaryText;
 
   @override
   Widget build(BuildContext context) {
@@ -20,8 +20,8 @@ class FactoryItemDetailScreen extends StatelessWidget {
       backgroundColor: _background,
       appBar: AppBar(
         backgroundColor: _background,
-        foregroundColor: Colors.white,
-        title: const Text('Factory DB Detail'),
+        foregroundColor: EFBSTheme.primaryText,
+        title: Text('Factory DB Detail'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
@@ -77,7 +77,7 @@ class FactoryItemDetailScreen extends StatelessWidget {
               children: [
                 Text(
                   item.category.toUpperCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _accent,
                     fontSize: 9,
                     fontWeight: FontWeight.w900,
@@ -87,8 +87,8 @@ class FactoryItemDetailScreen extends StatelessWidget {
                 const SizedBox(height: 7),
                 Text(
                   item.name,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: EFBSTheme.primaryText,
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                   ),
@@ -107,15 +107,15 @@ class FactoryItemDetailScreen extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: EFBSTheme.primaryText,
             fontSize: 11,
             fontWeight: FontWeight.w900,
             letterSpacing: 1,
           ),
         ),
         const SizedBox(height: 4),
-        Text(subtitle, style: const TextStyle(color: _muted, fontSize: 9)),
+        Text(subtitle, style: TextStyle(color: _muted, fontSize: 9)),
       ],
     );
   }
@@ -127,9 +127,9 @@ class FactoryItemDetailScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: _surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: EFBSTheme.primaryText.withValues(alpha: 0.06)),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(Icons.account_tree_outlined, color: _accent, size: 34),
           SizedBox(height: 10),
@@ -137,7 +137,7 @@ class FactoryItemDetailScreen extends StatelessWidget {
             'Production tree will appear here',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white,
+              color: EFBSTheme.primaryText,
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
@@ -159,12 +159,12 @@ class FactoryItemDetailScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: _surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: EFBSTheme.primaryText.withValues(alpha: 0.06)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'DESCRIPTION',
             style: TextStyle(
               color: _accent,
@@ -176,12 +176,12 @@ class FactoryItemDetailScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             item.description,
-            style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.5),
+            style: TextStyle(color: EFBSTheme.primaryText, fontSize: 11, height: 1.5),
           ),
           const SizedBox(height: 18),
           Divider(color: EFBSTheme.border),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'SOURCE',
             style: TextStyle(
               color: _accent,
@@ -191,7 +191,7 @@ class FactoryItemDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(item.source, style: const TextStyle(color: Colors.white, fontSize: 10)),
+          Text(item.source, style: TextStyle(color: EFBSTheme.primaryText, fontSize: 10)),
         ],
       ),
     );
