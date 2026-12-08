@@ -100,7 +100,7 @@ class _MainNavigationState extends State<MainNavigation> {
     final screens = [
       DashboardScreen(onNavigate: _navigateTo),
       FactoryDBScreen(key: ValueKey(EFBSTheme.background)),
-      const MapScreen(),
+      MapScreen(key: ValueKey(EFBSTheme.background)),
       TrackerScreen(onCollectionsChanged: _updateCollections),
       AccountScreen(
         onLogout: widget.onLogout,
