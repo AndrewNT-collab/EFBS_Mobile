@@ -1,431 +1,283 @@
 import 'package:flutter/material.dart';
-
 import '../../app/theme.dart';
 
-class AccountScreen extends StatelessWidget {
-  const AccountScreen({super.key});
+class AccountScreen extends StatefulWidget {
+  const AccountScreen({super.key, required this.onLogout});
+  final VoidCallback onLogout;
+  @override
+  State<AccountScreen> createState() => _AccountScreenState();
+}
+
+class _AccountScreenState extends State<AccountScreen> {
+  String _displayName = 'Operator';
+  ThemeMode _themeMode = ThemeMode.dark;
+  String _page = 'overview';
+
+  Future<void> _editName() async {
+    final c = TextEditingController(text: _displayName);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: EFBSTheme.surface,
+        title: const Text('Edit Display Name'),
+        content: TextField(controller: c, autofocus: true, maxLength: 24,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(hintText: 'Enter display name')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('CANCEL')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('SAVE')),
+        ],
+      ),
+    );
+    c.dispose();
+    if (!mounted || result == null || result.isEmpty) return;
+    setState(() => _displayName = result);
+  }
+
+  String get _themeName => switch (_themeMode) {
+    ThemeMode.system => 'Follow System', ThemeMode.light => 'Light', ThemeMode.dark => 'Dark',
+  };
+
+  Future<void> _themePicker() async {
+    final value = await showModalBottomSheet<ThemeMode>(
+      context: context, backgroundColor: EFBSTheme.surface, showDragHandle: true,
+      builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        const ListTile(title: Text('Appearance'), subtitle: Text('Choose your preferred theme')),
+        for (final mode in ThemeMode.values)
+          RadioListTile<ThemeMode>(value: mode, groupValue: _themeMode,
+            activeColor: EFBSTheme.accent, title: Text(switch (mode) {
+              ThemeMode.system => 'Follow System', ThemeMode.light => 'Light', ThemeMode.dark => 'Dark',
+            }), onChanged: (v) => Navigator.pop(ctx, v)),
+      ])),
+    );
+    if (value != null && mounted) setState(() => _themeMode = value);
+  }
+
+  Future<void> _logout() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: EFBSTheme.surface,
+        title: const Text('Log Out'),
+        content: const Text('Discord login is not connected yet.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('CANCEL')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('CONTINUE')),
+        ],
+      ),
+    );
+    if (ok == true && mounted) widget.onLogout();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final title = switch (_page) {
+      'overview' => 'Profile', 'operator' => 'Operator Profile',
+      'saved' => 'Saved Blueprints', 'liked' => 'Liked Blueprints',
+      _ => 'Comment History',
+    };
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Profile',
-          style: TextStyle(fontWeight: FontWeight.w800),
-        ),
+        leading: _page == 'overview' ? null : IconButton(
+          onPressed: () => setState(() => _page = 'overview'),
+          icon: const Icon(Icons.arrow_back_rounded)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-          children: [
-            const _ProfileHero(),
-            const SizedBox(height: 28),
-            const _SectionHeading(
-              title: 'ACCOUNT INFORMATION',
-              subtitle: 'Your account identity',
-            ),
-            const SizedBox(height: 12),
-            const _ProfileInfoCard(
-              rows: [
-                _ProfileInfoData(
-                  icon: Icons.person_outline_rounded,
-                  label: 'Display Name',
-                ),
-                _ProfileInfoData(
-                  icon: Icons.alternate_email_rounded,
-                  label: 'Discord Username',
-                ),
-              ],
-            ),
-            const SizedBox(height: 26),
-            const _SectionHeading(
-              title: 'IN-GAME INFORMATION',
-              subtitle: 'Your Endfield player details',
-            ),
-            const SizedBox(height: 12),
-            const _ProfileInfoCard(
-              rows: [
-                _ProfileInfoData(
-                  icon: Icons.fingerprint_rounded,
-                  label: 'Game UID',
-                ),
-                _ProfileInfoData(
-                  icon: Icons.dns_outlined,
-                  label: 'Server',
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            const _SectionHeading(
-              title: 'BADGES',
-              subtitle: 'Your community tags',
-            ),
-            const SizedBox(height: 12),
-            const _BadgesCard(),
-            const SizedBox(height: 24),
-            const _ProfileNotice(),
-          ],
-        ),
-      ),
+      body: AnimatedSwitcher(duration: const Duration(milliseconds: 180),
+        child: switch (_page) {
+          'overview' => _overview(),
+          'operator' => _operatorProfile(),
+          _ => _activity(),
+        }),
     );
   }
-}
 
-class _ProfileHero extends StatelessWidget {
-  const _ProfileHero();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF30383B), Color(0xFF1B2023)],
-        ),
-        border: Border.all(color: EFBSTheme.accent.withValues(alpha: 0.24)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: EFBSTheme.accent.withValues(alpha: 0.12),
-                  border: Border.all(
-                    color: EFBSTheme.accent.withValues(alpha: 0.8),
-                    width: 1.8,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.person_rounded,
-                  color: EFBSTheme.accent,
-                  size: 34,
-                ),
-              ),
-              const SizedBox(width: 15),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'OPERATOR PROFILE',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Your operator identity and in-game details.',
-                      style: TextStyle(
-                        color: EFBSTheme.secondaryText,
-                        fontSize: 10,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(
-              color: EFBSTheme.accent.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(
-                color: EFBSTheme.accent.withValues(alpha: 0.25),
-              ),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.hourglass_empty_rounded,
-                  color: EFBSTheme.accent,
-                  size: 12,
-                ),
-                SizedBox(width: 6),
-                Text(
-                  'PROFILE DATA NOT AVAILABLE',
-                  style: TextStyle(
-                    color: EFBSTheme.accent,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.55,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({
-    required this.title,
-    required this.subtitle,
-  });
-
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  color: EFBSTheme.secondaryText,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          width: 30,
-          height: 3,
-          decoration: BoxDecoration(
-            color: EFBSTheme.accent,
-            borderRadius: BorderRadius.circular(5),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ProfileInfoData {
-  const _ProfileInfoData({
-    required this.icon,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String label;
-}
-
-class _ProfileInfoCard extends StatelessWidget {
-  const _ProfileInfoCard({required this.rows});
-
-  final List<_ProfileInfoData> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: EFBSTheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.055)),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            _ProfileInfoRow(data: rows[i]),
-            if (i != rows.length - 1)
-              Divider(
-                height: 1,
-                indent: 54,
-                endIndent: 16,
-                color: Colors.white.withValues(alpha: 0.06),
-              ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ProfileInfoRow extends StatelessWidget {
-  const _ProfileInfoRow({required this.data});
-
-  final _ProfileInfoData data;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: EFBSTheme.accent.withValues(alpha: 0.09),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(data.icon, color: EFBSTheme.accent, size: 19),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  data.label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+  Widget _overview() => ListView(
+    key: const ValueKey('overview'),
+    padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+    children: [
+      Material(
+        color: EFBSTheme.surface, borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          onTap: () => setState(() => _page = 'operator'),
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: EFBSTheme.accent.withValues(alpha: .22))),
+            child: Row(children: [
+              _avatar(58),
+              const SizedBox(width: 14),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('OPERATOR PROFILE', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: .7)),
                 const SizedBox(height: 5),
-                Text(
-                  'Not available yet',
-                  style: TextStyle(
-                    color: EFBSTheme.secondaryText.withValues(alpha: 0.9),
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
+                Row(children: [
+                  Flexible(child: Text(_displayName, overflow: TextOverflow.ellipsis, style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11))),
+                  const SizedBox(width: 5),
+                  const Icon(Icons.verified_rounded, color: EFBSTheme.accent, size: 14),
+                ]),
+                const SizedBox(height: 7),
+                const Text('VIEW ACCOUNT DETAILS', style: TextStyle(color: EFBSTheme.accent, fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: .6)),
+              ])),
+              const Icon(Icons.chevron_right_rounded, color: EFBSTheme.secondaryText),
+            ]),
           ),
-          Icon(
-            Icons.lock_outline_rounded,
-            size: 15,
-            color: EFBSTheme.secondaryText.withValues(alpha: 0.65),
-          ),
-        ],
+        ),
       ),
-    );
-  }
-}
+      const SizedBox(height: 24),
+      _heading('YOUR ACTIVITY'),
+      const SizedBox(height: 10),
+      _menu([
+        _row(Icons.bookmark_outline_rounded, 'Saved Blueprints', () => setState(() => _page = 'saved')),
+        _row(Icons.favorite_border_rounded, 'Liked Blueprints', () => setState(() => _page = 'liked')),
+        _row(Icons.chat_bubble_outline_rounded, 'Comment History', () => setState(() => _page = 'comments'), last: true),
+      ]),
+      const SizedBox(height: 24),
+      _heading('PREFERENCES'),
+      const SizedBox(height: 10),
+      _menu([_row(Icons.palette_outlined, 'Appearance', _themePicker, trailing: Text(_themeName, style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11)), last: true)]),
+      const SizedBox(height: 24),
+      _menu([_row(Icons.logout_rounded, 'Log Out', _logout, color: const Color(0xFFE57373), last: true)]),
+      const SizedBox(height: 20),
+      const Center(child: Text('ENDFIELD BLUEPRINT SYSTEM • COMMUNITY COMPANION', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 8, letterSpacing: .8))),
+    ],
+  );
 
-class _BadgesCard extends StatelessWidget {
-  const _BadgesCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: EFBSTheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.055)),
+  Widget _operatorProfile() => ListView(
+    key: const ValueKey('operator'),
+    padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+    children: [
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: EFBSTheme.accent.withValues(alpha: .22))),
+        child: Column(children: [
+          _avatar(82),
+          const SizedBox(height: 13),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Flexible(child: Text(_displayName, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900))),
+            const SizedBox(width: 6),
+            const Icon(Icons.verified_rounded, color: EFBSTheme.accent, size: 18),
+          ]),
+          const SizedBox(height: 5),
+          const Text('ENDFIELD OPERATOR', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 15),
+          OutlinedButton.icon(onPressed: _editName, icon: const Icon(Icons.edit_outlined, size: 16), label: const Text('EDIT DISPLAY NAME')),
+        ]),
       ),
-      child: const Row(
-        children: [
-          Expanded(child: _BadgePlaceholder(label: 'Badge 1')),
-          SizedBox(width: 9),
-          Expanded(child: _BadgePlaceholder(label: 'Badge 2')),
-          SizedBox(width: 9),
-          Expanded(child: _BadgePlaceholder(label: 'Badge 3')),
-        ],
+      const SizedBox(height: 24),
+      _heading('ACCOUNT INFORMATION'),
+      const SizedBox(height: 10),
+      _detailCard([
+        _detail(Icons.alternate_email_rounded, 'Discord Username', 'Available after Discord login'),
+        _detail(Icons.fingerprint_rounded, 'EFBS UID', 'Generated once when your account is created', last: true),
+      ]),
+      const SizedBox(height: 24),
+      _heading('OPERATOR BADGES'),
+      const SizedBox(height: 10),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withValues(alpha: .06))),
+        child: const Row(children: [
+          Expanded(child: _Badge(label: 'BADGE 01')), const SizedBox(width: 9),
+          Expanded(child: _Badge(label: 'BADGE 02')), const SizedBox(width: 9),
+          Expanded(child: _Badge(label: 'BADGE 03')),
+        ]),
       ),
-    );
-  }
-}
+      const SizedBox(height: 12),
+      const Text('Badges are assigned by EFBS and appear beside your operator name when available.',
+        style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 10, height: 1.45)),
+    ],
+  );
 
-class _BadgePlaceholder extends StatelessWidget {
-  const _BadgePlaceholder({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.035),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.045)),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.workspace_premium_outlined,
-            color: EFBSTheme.accent.withValues(alpha: 0.9),
-            size: 25,
-          ),
+  Widget _activity() {
+    final data = switch (_page) {
+      'saved' => (Icons.bookmark_outline_rounded, 'Saved Blueprints'),
+      'liked' => (Icons.favorite_border_rounded, 'Liked Blueprints'),
+      _ => (Icons.chat_bubble_outline_rounded, 'Comment History'),
+    };
+    return ListView(key: ValueKey(_page), padding: const EdgeInsets.all(20), children: [
+      Container(padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: .06))),
+        child: Column(children: [
+          Icon(data.$1, color: EFBSTheme.accent, size: 38),
+          const SizedBox(height: 12),
+          Text(data.$2, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'EMPTY SLOT',
-            style: TextStyle(
-              color: EFBSTheme.secondaryText,
-              fontSize: 7,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.35,
-            ),
-          ),
-        ],
+          Text('Your ${data.$2.toLowerCase()} will appear here after your EFBS account is connected.',
+            textAlign: TextAlign.center, style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11, height: 1.5)),
+          const SizedBox(height: 16),
+          const Chip(avatar: Icon(Icons.cloud_outlined, color: EFBSTheme.accent, size: 14),
+            label: Text('WAITING FOR BACKEND'),
+            labelStyle: TextStyle(color: EFBSTheme.accent, fontSize: 9, fontWeight: FontWeight.w800),
+            backgroundColor: Color(0x1AF2C94C), side: BorderSide(color: Color(0x40F2C94C))),
+        ]),
       ),
-    );
+    ]);
   }
+
+  Widget _avatar(double size) => Container(
+    width: size, height: size,
+    decoration: BoxDecoration(shape: BoxShape.circle,
+      color: EFBSTheme.accent.withValues(alpha: .12),
+      border: Border.all(color: EFBSTheme.accent, width: 1.4)),
+    child: Icon(Icons.person_rounded, color: EFBSTheme.accent, size: size * .52),
+  );
+
+  Widget _heading(String value) => Text(value,
+    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1));
+
+  Widget _menu(List<Widget> rows) => Container(
+    decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: Colors.white.withValues(alpha: .055))),
+    child: Column(children: rows));
+
+  Widget _row(IconData icon, String title, VoidCallback action, {Widget? trailing, Color color = Colors.white, bool last = false}) => Column(children: [
+    ListTile(
+      onTap: action, minVerticalPadding: 8,
+      leading: Icon(icon, color: color == Colors.white ? EFBSTheme.accent : color, size: 21),
+      title: Text(title, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w700)),
+      trailing: trailing ?? const Icon(Icons.chevron_right_rounded, color: EFBSTheme.secondaryText, size: 19)),
+    if (!last) Divider(height: 1, indent: 54, endIndent: 14, color: Colors.white.withValues(alpha: .06)),
+  ]);
+
+  Widget _detailCard(List<Widget> rows) => Container(
+    decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: Colors.white.withValues(alpha: .055))),
+    child: Column(children: rows));
+
+  Widget _detail(IconData icon, String label, String value, {bool last = false}) => Column(children: [
+    Padding(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+      child: Row(children: [
+        Icon(icon, color: EFBSTheme.accent, size: 19), const SizedBox(width: 13),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(value, style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 10, height: 1.3)),
+        ])),
+        const Icon(Icons.lock_outline_rounded, color: EFBSTheme.secondaryText, size: 14),
+      ])),
+    if (!last) Divider(height: 1, indent: 54, endIndent: 15, color: Colors.white.withValues(alpha: .06)),
+  ]);
 }
 
-class _ProfileNotice extends StatelessWidget {
-  const _ProfileNotice();
-
+class _Badge extends StatelessWidget {
+  const _Badge({required this.label});
+  final String label;
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: EFBSTheme.accent.withValues(alpha: 0.055),
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: EFBSTheme.accent.withValues(alpha: 0.14)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.info_outline_rounded,
-            color: EFBSTheme.accent,
-            size: 18,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Profile details will be available when account data is connected.',
-              style: TextStyle(
-                color: EFBSTheme.secondaryText,
-                fontSize: 11,
-                height: 1.45,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 3),
+    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .035),
+      borderRadius: BorderRadius.circular(12), border: Border.all(color: EFBSTheme.accent.withValues(alpha: .13))),
+    child: Column(children: [
+      const Icon(Icons.verified_rounded, color: EFBSTheme.accent, size: 25),
+      const SizedBox(height: 7),
+      Text(label, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      const Text('LOCKED', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 7, letterSpacing: .5)),
+    ]),
+  );
 }
