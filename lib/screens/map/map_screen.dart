@@ -9,8 +9,8 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  static const Color _background = EFBSTheme.background;
-  static const Color _surface = EFBSTheme.surface;
+  static Color get _background => EFBSTheme.background;
+  static Color get _surface => EFBSTheme.surface;
   static const Color _accent = Color(0xFFF2C94C);
 
   String? _selectedMap;
