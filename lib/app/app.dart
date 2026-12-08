@@ -82,6 +82,13 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
+  void _logout() {
+    setState(() {
+      _selectedIndex = 0;
+    });
+    // The current app flow is guest-only until Discord OAuth is connected.
+  }
+
   @override
   Widget build(BuildContext context) {
     final screens = [
@@ -91,7 +98,7 @@ class _MainNavigationState extends State<MainNavigation> {
       const FactoryDBScreen(),
       const MapScreen(),
       const TrackerScreen(),
-      const AccountScreen(),
+      AccountScreen(onLogout: _logout),
     ];
 
     return Scaffold(
