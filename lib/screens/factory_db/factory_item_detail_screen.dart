@@ -7,9 +7,9 @@ class FactoryItemDetailScreen extends StatelessWidget {
 
   final FactoryItem item;
 
-  static const Color _background = Color(0xFF101214);
-  static const Color _surface = Color(0xFF1B1F22);
-  static const Color _raised = Color(0xFF252B2F);
+  static const Color _background = Color(0xFF0B1424);
+  static const Color _surface = Color(0xFF142238);
+  static const Color _raised = Color(0xFF1B2D45);
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
 
@@ -178,7 +178,7 @@ class FactoryItemDetailScreen extends StatelessWidget {
             style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.5),
           ),
           const SizedBox(height: 18),
-          const Divider(color: Color(0xFF343A3E)),
+          const Divider(color: Color(0xFF24364D)),
           const SizedBox(height: 10),
           const Text(
             'SOURCE',
