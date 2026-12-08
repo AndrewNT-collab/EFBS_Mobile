@@ -78,6 +78,15 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
+  List<TrackerBlueprint> _likedBlueprints = [];
+  List<TrackerBlueprint> _savedBlueprints = [];
+
+  void _updateCollections(List<TrackerBlueprint> liked, List<TrackerBlueprint> saved) {
+    setState(() {
+      _likedBlueprints = liked;
+      _savedBlueprints = saved;
+    });
+  }
 
   void _navigateTo(int index) => setState(() => _selectedIndex = index);
 
@@ -87,10 +96,12 @@ class _MainNavigationState extends State<MainNavigation> {
       DashboardScreen(onNavigate: _navigateTo),
       const FactoryDBScreen(),
       const MapScreen(),
-      const TrackerScreen(),
+      TrackerScreen(onCollectionsChanged: _updateCollections),
       AccountScreen(
         onLogout: widget.onLogout,
         onThemeChanged: widget.onThemeChanged,
+        likedBlueprints: _likedBlueprints,
+        savedBlueprints: _savedBlueprints,
       ),
     ];
 
