@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../app/theme.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -8,8 +9,8 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  static const Color _background = Color(0xFF0B1424);
-  static const Color _surface = Color(0xFF142238);
+  static const Color _background = EFBSTheme.background;
+  static const Color _surface = EFBSTheme.surface;
   static const Color _accent = Color(0xFFF2C94C);
 
   String? _selectedMap;
@@ -213,7 +214,7 @@ class _MapCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF142238),
+      color: EFBSTheme.surface,
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
