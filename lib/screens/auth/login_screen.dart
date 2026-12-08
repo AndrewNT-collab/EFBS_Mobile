@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../../app/theme.dart';
 
 class LoginScreen extends StatelessWidget {
   final VoidCallback onContinueAsGuest;
@@ -9,8 +10,8 @@ class LoginScreen extends StatelessWidget {
     required this.onContinueAsGuest,
   });
 
-  static const Color _background = Color(0xFF0B1424);
-  static const Color _surface = Color(0xFF142238);
+  static const Color _background = EFBSTheme.background;
+  static const Color _surface = EFBSTheme.surface;
   static const Color _accent = Color(0xFFF2C94C);
   static const Color _muted = Color(0xFF9CA3A8);
   static const Color _discord = Color(0xFF5865F2);
