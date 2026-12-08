@@ -3,11 +3,12 @@ import '../../app/theme.dart';
 import '../tracker/tracker_screen.dart';
 
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key, required this.onLogout, required this.onThemeChanged, required this.likedBlueprints, required this.savedBlueprints});
+  const AccountScreen({super.key, required this.onLogout, required this.onThemeChanged, required this.likedBlueprints, required this.savedBlueprints, required this.commentHistory});
   final VoidCallback onLogout;
   final ValueChanged<ThemeMode> onThemeChanged;
   final List<TrackerBlueprint> likedBlueprints;
   final List<TrackerBlueprint> savedBlueprints;
+  final List<TrackerComment> commentHistory;
   @override
   State<AccountScreen> createState() => _AccountScreenState();
 }
@@ -199,7 +200,39 @@ class _AccountScreenState extends State<AccountScreen> {
     ],
   );
 
+  Widget _emptyActivity(IconData icon, String title, String message) => ListView(
+    padding: const EdgeInsets.all(20), children: [
+      Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(color: EFBSTheme.surface,
+        borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white.withValues(alpha: .06))),
+        child: Column(children: [Icon(icon, color: EFBSTheme.accent, size: 38), const SizedBox(height: 12),
+          Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8), Text(message, textAlign: TextAlign.center,
+            style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11, height: 1.5)),
+        ])),
+    ]);
+
   Widget _activity() {
+    if (_page == 'comments') {
+      if (widget.commentHistory.isEmpty) {
+        return _emptyActivity(Icons.chat_bubble_outline_rounded, 'Comment History',
+          'Comments you post on Tracker blueprints will appear here.');
+      }
+      return ListView(key: const ValueKey('comments'), padding: const EdgeInsets.all(16),
+        children: [
+          Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+            child: Text('${widget.commentHistory.length} comments',
+              style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11))),
+          for (final comment in widget.commentHistory)
+            Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white.withValues(alpha: .06))),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(comment.blueprintName, style: const TextStyle(color: EFBSTheme.accent, fontSize: 11, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 7),
+                Text(comment.text, style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4)),
+              ])),
+        ]);
+    }
     final collection = _page == 'saved' ? widget.savedBlueprints : widget.likedBlueprints;
     if (_page != 'comments' && collection.isNotEmpty) {
       return ListView(key: ValueKey(_page), padding: const EdgeInsets.all(16), children: [
