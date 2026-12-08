@@ -38,7 +38,8 @@ class TrackerBlueprint {
 }
 
 class TrackerScreen extends StatefulWidget {
-  const TrackerScreen({super.key});
+  const TrackerScreen({super.key, required this.onCollectionsChanged});
+  final void Function(List<TrackerBlueprint> liked, List<TrackerBlueprint> saved) onCollectionsChanged;
 
   @override
   State<TrackerScreen> createState() => _TrackerScreenState();
@@ -145,6 +146,14 @@ class _TrackerScreenState extends State<TrackerScreen> {
     final amount = double.tryParse(match.group(1)!) ?? 0;
     final unit = match.group(2)!.toLowerCase();
     return (amount * (unit.startsWith('m') ? 60 : 1)).round();
+  }
+
+  void _notifyCollections() {
+    final all = [..._previewBlueprints, ..._userBlueprints];
+    widget.onCollectionsChanged(
+      all.where((item) => _likedBlueprints.contains(item.id)).toList(),
+      all.where((item) => _savedBlueprints.contains(item.id)).toList(),
+    );
   }
 
   void _resetFilters() {
@@ -692,6 +701,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                         if (!_likedBlueprints.add(blueprint.id)) {
                           _likedBlueprints.remove(blueprint.id);
                         }
+                        _notifyCollections();
                       }),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
@@ -736,6 +746,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                       constraints: const BoxConstraints(),
                       onPressed: () => setState(() {
                         if (!_savedBlueprints.add(blueprint.id)) _savedBlueprints.remove(blueprint.id);
+                        _notifyCollections();
                       }),
                       tooltip: _savedBlueprints.contains(blueprint.id) ? 'Remove saved blueprint' : 'Save blueprint',
                       icon: Icon(_savedBlueprints.contains(blueprint.id) ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
