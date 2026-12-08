@@ -16,10 +16,10 @@ class AccountScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
           children: [
             const _ProfileHero(),
-            const SizedBox(height: 26),
+            const SizedBox(height: 28),
             const _SectionHeading(
               title: 'ACCOUNT INFORMATION',
               subtitle: 'Your account identity',
@@ -37,7 +37,7 @@ class AccountScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 26),
             const _SectionHeading(
               title: 'IN-GAME INFORMATION',
               subtitle: 'Your Endfield player details',
@@ -77,9 +77,9 @@ class _ProfileHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -93,8 +93,8 @@ class _ProfileHero extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 66,
-                height: 66,
+                width: 72,
+                height: 72,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: EFBSTheme.accent.withValues(alpha: 0.12),
@@ -118,14 +118,14 @@ class _ProfileHero extends StatelessWidget {
                       'OPERATOR PROFILE',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Your operator identity will appear here.',
+                      'Your operator identity and in-game details.',
                       style: TextStyle(
                         color: EFBSTheme.secondaryText,
                         fontSize: 10,
@@ -160,7 +160,7 @@ class _ProfileHero extends StatelessWidget {
                   'PROFILE DATA NOT AVAILABLE',
                   style: TextStyle(
                     color: EFBSTheme.accent,
-                    fontSize: 8,
+                    fontSize: 9,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.55,
                   ),
@@ -196,9 +196,9 @@ class _SectionHeading extends StatelessWidget {
                 title,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 1.1,
+                  letterSpacing: 1.2,
                 ),
               ),
               const SizedBox(height: 5),
@@ -213,7 +213,7 @@ class _SectionHeading extends StatelessWidget {
           ),
         ),
         Container(
-          width: 28,
+          width: 30,
           height: 3,
           decoration: BoxDecoration(
             color: EFBSTheme.accent,
@@ -274,15 +274,15 @@ class _ProfileInfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               color: EFBSTheme.accent.withValues(alpha: 0.09),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(11),
             ),
             child: Icon(data.icon, color: EFBSTheme.accent, size: 19),
           ),
@@ -295,7 +295,7 @@ class _ProfileInfoRow extends StatelessWidget {
                   data.label,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -327,7 +327,7 @@ class _BadgesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: EFBSTheme.surface,
         borderRadius: BorderRadius.circular(16),
@@ -354,7 +354,7 @@ class _BadgePlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 4),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.035),
         borderRadius: BorderRadius.circular(12),
@@ -363,9 +363,9 @@ class _BadgePlaceholder extends StatelessWidget {
       child: Column(
         children: [
           Icon(
-            Icons.military_tech_outlined,
+            Icons.workspace_premium_outlined,
             color: EFBSTheme.accent.withValues(alpha: 0.9),
-            size: 24,
+            size: 25,
           ),
           const SizedBox(height: 8),
           Text(
@@ -379,10 +379,12 @@ class _BadgePlaceholder extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '—',
+            'EMPTY SLOT',
             style: TextStyle(
               color: EFBSTheme.secondaryText,
-              fontSize: 12,
+              fontSize: 7,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.35,
             ),
           ),
         ],
