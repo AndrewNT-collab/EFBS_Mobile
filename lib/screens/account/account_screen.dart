@@ -48,11 +48,22 @@ class _AccountScreenState extends State<AccountScreen> {
       context: context, backgroundColor: EFBSTheme.surface, showDragHandle: true,
       builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
         const ListTile(title: Text('Appearance'), subtitle: Text('Choose your preferred theme')),
-        for (final mode in ThemeMode.values)
-          RadioListTile<ThemeMode>(value: mode, groupValue: _themeMode,
-            activeColor: EFBSTheme.accent, title: Text(switch (mode) {
-              ThemeMode.system => 'Follow System', ThemeMode.light => 'Dark Blue', ThemeMode.dark => 'Dark',
-            }), onChanged: (v) => Navigator.pop(ctx, v)),
+        RadioGroup<ThemeMode>(
+          groupValue: _themeMode,
+          onChanged: (value) => Navigator.pop(ctx, value),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            for (final mode in ThemeMode.values)
+              RadioListTile<ThemeMode>(
+                value: mode,
+                activeColor: EFBSTheme.accent,
+                title: Text(switch (mode) {
+                  ThemeMode.system => 'Follow System',
+                  ThemeMode.light => 'Dark Blue',
+                  ThemeMode.dark => 'Dark',
+                }),
+              ),
+          ]),
+        ),
       ])),
     );
     if (value != null && mounted) {
@@ -189,8 +200,8 @@ class _AccountScreenState extends State<AccountScreen> {
         decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.white.withValues(alpha: .06))),
         child: const Row(children: [
-          Expanded(child: _Badge(label: 'BADGE 01')), const SizedBox(width: 9),
-          Expanded(child: _Badge(label: 'BADGE 02')), const SizedBox(width: 9),
+          Expanded(child: _Badge(label: 'BADGE 01')), SizedBox(width: 9),
+          Expanded(child: _Badge(label: 'BADGE 02')), SizedBox(width: 9),
           Expanded(child: _Badge(label: 'BADGE 03')),
         ]),
       ),
