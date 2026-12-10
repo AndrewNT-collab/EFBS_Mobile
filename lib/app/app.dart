@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
 
 import 'theme.dart';
 import '../screens/splash/splash_screen.dart';
@@ -49,18 +50,37 @@ class AppFlow extends StatefulWidget {
 class _AppFlowState extends State<AppFlow> {
   bool _showSplash = true;
   bool _enteredApp = false;
+  EfbsUser? _user;
 
   void _finishSplash() => setState(() => _showSplash = false);
-  void _continueAsGuest() => setState(() => _enteredApp = true);
-  void _logout() => setState(() => _enteredApp = false);
+  void _continueAsGuest() => setState(() { _enteredApp = true; _user = null; });
+
+  Future<void> _loginWithDiscord() async {
+    try {
+      final user = await EfbsAuthService.instance.signInWithDiscord();
+      if (!mounted) return;
+      setState(() { _user = user; _enteredApp = true; });
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Discord login gagal: $error')),
+      );
+    }
+  }
+
+  Future<void> _logout() async {
+    await EfbsAuthService.instance.signOut();
+    if (mounted) setState(() { _enteredApp = false; _user = null; });
+  }
 
   @override
   Widget build(BuildContext context) {
     if (_showSplash) return SplashScreen(onFinished: _finishSplash);
-    if (!_enteredApp) return LoginScreen(onContinueAsGuest: _continueAsGuest);
+    if (!_enteredApp) return LoginScreen(onContinueAsGuest: _continueAsGuest, onDiscordLogin: _loginWithDiscord);
     return MainNavigation(
       onLogout: _logout,
       onThemeChanged: widget.onThemeChanged,
+      user: _user,
     );
   }
 }
@@ -70,10 +90,12 @@ class MainNavigation extends StatefulWidget {
     super.key,
     required this.onLogout,
     required this.onThemeChanged,
+    this.user,
   });
 
   final VoidCallback onLogout;
   final ValueChanged<ThemeMode> onThemeChanged;
+  final EfbsUser? user;
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -98,7 +120,7 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-      DashboardScreen(onNavigate: _navigateTo),
+      DashboardScreen(onNavigate: _navigateTo, isLoggedIn: widget.user != null),
       FactoryDBScreen(),
       MapScreen(),
       TrackerScreen(onCollectionsChanged: _updateCollections),
