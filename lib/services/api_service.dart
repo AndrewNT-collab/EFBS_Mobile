@@ -83,7 +83,7 @@ class ApiService {
         return 'Other';
       default:
         return normalized
-            .split(RegExp(r'[_\\s-]+'))
+            .split(RegExp(r'[_\s-]+'))
             .where((part) => part.isNotEmpty)
             .map((part) => part[0].toUpperCase() + part.substring(1))
             .join(' ');
