@@ -1,13 +1,16 @@
 
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../app/theme.dart';
 
 class LoginScreen extends StatelessWidget {
   final VoidCallback onContinueAsGuest;
+  final VoidCallback onDiscordLogin;
 
   const LoginScreen({
     super.key,
     required this.onContinueAsGuest,
+    required this.onDiscordLogin,
   });
 
   static Color get _background => EFBSTheme.background;
@@ -196,9 +199,9 @@ class LoginScreen extends StatelessWidget {
                           width: double.infinity,
                           height: 54,
                           child: ElevatedButton.icon(
-                            onPressed: () => _showDiscordNotice(context),
+                            onPressed: onDiscordLogin,
                             icon: const Icon(
-                              Icons.chat_bubble_rounded,
+                              FontAwesomeIcons.discord,
                               size: 20,
                             ),
                             label: const Text(
