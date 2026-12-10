@@ -101,21 +101,48 @@ class EfbsAuthService {
           )
           .timeout(const Duration(seconds: 20));
 
-      final data = jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode < 200 ||
-          response.statusCode >= 300 ||
-          data is! Map<String, dynamic>) {
-        throw Exception(
-          data is Map
-              ? (data['message'] ?? 'Login gagal').toString()
-              : 'Login gagal.',
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        final message = decoded is Map
+            ? (decoded['message'] ?? decoded['error'] ?? 'Login gagal.')
+                .toString()
+            : 'Login gagal (HTTP ${response.statusCode}).';
+        throw Exception(message);
+      }
+
+      if (decoded is! Map<String, dynamic>) {
+        throw FormatException(
+          'Respons exchange bukan objek JSON (HTTP ${response.statusCode}).',
         );
       }
 
-      final token = (data['token'] ?? '').toString();
-      final userJson = data['user'];
-      if (token.isEmpty || userJson is! Map<String, dynamic>) {
-        throw const FormatException('Respons autentikasi tidak lengkap.');
+      // Support both a direct Laravel response {token, user} and an API
+      // envelope {data: {token, user}}.
+      final payload = decoded['data'] is Map<String, dynamic>
+          ? decoded['data'] as Map<String, dynamic>
+          : decoded;
+
+      final token = (payload['token'] ??
+              payload['access_token'] ??
+              payload['plainTextToken'] ??
+              '')
+          .toString();
+      final rawUser = payload['user'] ?? payload['profile'];
+      final userJson = rawUser is Map<String, dynamic>
+          ? rawUser
+          : rawUser is Map
+              ? Map<String, dynamic>.from(rawUser)
+              : null;
+
+      if (token.isEmpty || userJson == null) {
+        // Deliberately report keys and types only; never print the token.
+        final keys = payload.keys.join(', ');
+        throw FormatException(
+          'Respons exchange belum lengkap. HTTP ${response.statusCode}; '
+          'keys: [$keys]; token: ${token.isEmpty ? "kosong" : "ada"}; '
+          'user: ${userJson == null ? "tidak ada/format salah" : "ada"}.',
+        );
       }
 
       await _storage.write(key: _tokenKey, value: token);
