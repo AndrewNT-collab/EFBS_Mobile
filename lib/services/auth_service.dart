@@ -24,12 +24,14 @@ class EfbsUser {
   final String avatarUrl;
 
   factory EfbsUser.fromJson(Map<String, dynamic> json) => EfbsUser(
-    uid: (json['uid'] ?? '').toString(),
-    displayName: (json['display_name'] ?? json['name'] ?? 'Operator').toString(),
-    role: (json['role'] ?? 'user').toString(),
-    discordUsername: (json['discord_username'] ?? '').toString(),
-    avatarUrl: (json['avatar_url'] ?? json['discord_avatar'] ?? '').toString(),
-  );
+        uid: (json['uid'] ?? '').toString(),
+        displayName:
+            (json['display_name'] ?? json['name'] ?? 'Operator').toString(),
+        role: (json['role'] ?? 'user').toString(),
+        discordUsername: (json['discord_username'] ?? '').toString(),
+        avatarUrl:
+            (json['avatar_url'] ?? json['discord_avatar'] ?? '').toString(),
+      );
 }
 
 class EfbsAuthService {
@@ -38,8 +40,15 @@ class EfbsAuthService {
 
   static const _storage = FlutterSecureStorage();
   static const _tokenKey = 'efbs_api_token';
-  static const _callback = 'efbs://auth/callback';
-  final _links = AppLinks();
+
+  // MobileAuthController returns efbs://auth?code=... (no /callback path).
+  static final Uri _callbackUri = Uri.parse('efbs://auth');
+  final AppLinks _links = AppLinks();
+
+  bool _isCallback(Uri uri) =>
+      uri.scheme == _callbackUri.scheme &&
+      uri.host == _callbackUri.host &&
+      (uri.path.isEmpty || uri.path == '/');
 
   Future<EfbsUser?> restoreSession() async {
     final token = await _storage.read(key: _tokenKey);
@@ -53,51 +62,62 @@ class EfbsAuthService {
   }
 
   Future<EfbsUser> signInWithDiscord() async {
-    final callbackUri = Uri.parse(_callback);
     final completer = Completer<Uri>();
-    StreamSubscription<Uri>? subscription;
-    subscription = _links.uriLinkStream.listen((uri) {
-      if (uri.scheme == callbackUri.scheme &&
-          uri.host == callbackUri.host &&
-          uri.path == callbackUri.path &&
-          !completer.isCompleted) {
+    final subscription = _links.uriLinkStream.listen((uri) {
+      if (_isCallback(uri) && !completer.isCompleted) {
         completer.complete(uri);
       }
     });
 
     try {
       final initial = await _links.getInitialLink();
-      if (initial != null && initial.scheme == callbackUri.scheme &&
-          initial.host == callbackUri.host && initial.path == callbackUri.path) {
-        if (!completer.isCompleted) completer.complete(initial);
+      if (initial != null && _isCallback(initial) && !completer.isCompleted) {
+        completer.complete(initial);
       }
 
-      final loginUrl = Uri.parse('${ApiConfig.baseUrl.replaceFirst('/api', '')}/auth/discord/mobile');
+      // ApiConfig.baseUrl already includes /api.
+      final loginUrl = Uri.parse('${ApiConfig.baseUrl}/auth/discord');
       if (!await launchUrl(loginUrl, mode: LaunchMode.externalApplication)) {
         throw Exception('Tidak dapat membuka browser untuk Discord OAuth.');
       }
 
-      final callback = await completer.future.timeout(const Duration(minutes: 3));
+      final callback =
+          await completer.future.timeout(const Duration(minutes: 3));
       final code = callback.queryParameters['code'];
       if (code == null || code.isEmpty) {
-        throw Exception(callback.queryParameters['error'] ?? 'Kode login tidak ditemukan.');
+        throw Exception(
+          callback.queryParameters['error'] ?? 'Kode login tidak ditemukan.',
+        );
       }
 
-      final response = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/auth/exchange'),
-        headers: const {'Accept': 'application/json', 'Content-Type': 'application/json'},
-        body: jsonEncode({'code': code}),
-      ).timeout(const Duration(seconds: 20));
+      final response = await http
+          .post(
+            Uri.parse('${ApiConfig.baseUrl}/auth/exchange'),
+            headers: const {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({'code': code}),
+          )
+          .timeout(const Duration(seconds: 20));
 
       final data = jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode < 200 || response.statusCode >= 300 || data is! Map<String, dynamic>) {
-        throw Exception(data is Map ? (data['message'] ?? 'Login gagal').toString() : 'Login gagal.');
+      if (response.statusCode < 200 ||
+          response.statusCode >= 300 ||
+          data is! Map<String, dynamic>) {
+        throw Exception(
+          data is Map
+              ? (data['message'] ?? 'Login gagal').toString()
+              : 'Login gagal.',
+        );
       }
+
       final token = (data['token'] ?? '').toString();
       final userJson = data['user'];
       if (token.isEmpty || userJson is! Map<String, dynamic>) {
         throw const FormatException('Respons autentikasi tidak lengkap.');
       }
+
       await _storage.write(key: _tokenKey, value: token);
       return EfbsUser.fromJson(userJson);
     } finally {
@@ -108,12 +128,22 @@ class EfbsAuthService {
   Future<EfbsUser> _me(String token) async {
     final response = await http.get(
       Uri.parse('${ApiConfig.baseUrl}/me'),
-      headers: {'Accept': 'application/json', 'Authorization': 'Bearer $token'},
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
     ).timeout(const Duration(seconds: 20));
-    if (response.statusCode != 200) throw Exception('Sesi tidak berlaku.');
+
+    if (response.statusCode != 200) {
+      throw Exception('Sesi tidak berlaku.');
+    }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    final user = decoded is Map<String, dynamic> ? (decoded['user'] ?? decoded) : null;
-    if (user is! Map<String, dynamic>) throw const FormatException('Profil tidak valid.');
+    final user = decoded is Map<String, dynamic>
+        ? (decoded['user'] ?? decoded)
+        : null;
+    if (user is! Map<String, dynamic>) {
+      throw const FormatException('Profil tidak valid.');
+    }
     return EfbsUser.fromJson(user);
   }
 
@@ -121,9 +151,16 @@ class EfbsAuthService {
     final token = await _storage.read(key: _tokenKey);
     if (token != null) {
       try {
-        await http.post(Uri.parse('${ApiConfig.baseUrl}/logout'),
-          headers: {'Accept': 'application/json', 'Authorization': 'Bearer $token'});
-      } catch (_) {}
+        await http.post(
+          Uri.parse('${ApiConfig.baseUrl}/logout'),
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+        );
+      } catch (_) {
+        // The local token is cleared even when the server is unreachable.
+      }
     }
     await _storage.delete(key: _tokenKey);
   }
