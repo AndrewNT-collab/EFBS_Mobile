@@ -72,7 +72,7 @@ class EfbsAuthService {
         if (!completer.isCompleted) completer.complete(initial);
       }
 
-      final loginUrl = Uri.parse('${ApiConfig.baseUrl}/auth/discord');
+      final loginUrl = Uri.parse('${ApiConfig.baseUrl}/../auth/discord/mobile');
       if (!await launchUrl(loginUrl, mode: LaunchMode.externalApplication)) {
         throw Exception('Tidak dapat membuka browser untuk Discord OAuth.');
       }
