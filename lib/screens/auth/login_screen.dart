@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../app/theme.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -200,7 +201,7 @@ class LoginScreen extends StatelessWidget {
                           child: ElevatedButton.icon(
                             onPressed: onDiscordLogin,
                             icon: const Icon(
-                              Icons.chat_bubble_rounded,
+                              FontAwesomeIcons.discord,
                               size: 20,
                             ),
                             label: const Text(
