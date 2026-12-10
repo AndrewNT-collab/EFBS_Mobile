@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../app/theme.dart';
+import '../../services/api_service.dart';
 
 import 'factory_item_detail_screen.dart';
 
@@ -40,60 +41,45 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = 'All';
 
-  // Initial UI samples only. Descriptions and images are intentionally marked
-  // as pending until a reliable item dataset/API has been selected.
-  static const List<FactoryItem> _items = [
-    FactoryItem(
-      name: 'Originium Ore',
-      category: 'Material',
-      description: 'Item description will be added from the verified game data source.',
-      source: 'Game8 — Arknights: Endfield Items',
-      fallbackIcon: Icons.diamond_outlined,
-    ),
-    FactoryItem(
-      name: 'Ferrium Ore',
-      category: 'Material',
-      description: 'Item description will be added from the verified game data source.',
-      source: 'Game8 — Arknights: Endfield Items',
-      fallbackIcon: Icons.diamond_outlined,
-    ),
-    FactoryItem(
-      name: 'Cuprium Ore',
-      category: 'Material',
-      description: 'Item description will be added from the verified game data source.',
-      source: 'Game8 — Arknights: Endfield Items',
-      fallbackIcon: Icons.diamond_outlined,
-    ),
-    FactoryItem(
-      name: 'Clean Water',
-      category: 'Material',
-      description: 'Item description will be added from the verified game data source.',
-      source: 'Game8 — Arknights: Endfield Items',
-      fallbackIcon: Icons.water_drop_outlined,
-    ),
-    FactoryItem(
-      name: 'Pingtuber',
-      category: 'Plant',
-      description: 'Item description will be added from the verified game data source.',
-      source: 'Game8 — Arknights: Endfield Items',
-      fallbackIcon: Icons.grass_outlined,
-    ),
-    FactoryItem(
-      name: 'Matoberry',
-      category: 'Plant',
-      description: 'Item description will be added from the verified game data source.',
-      source: 'Game8 — Arknights: Endfield Items',
-      fallbackIcon: Icons.eco_outlined,
-    ),
-  ];
+  List<FactoryItem> _items = [];
+  bool _isLoading = true;
+  String? _error;
 
-  static const List<String> _categories = [
-    'All',
-    'Material',
-    'Plant',
-    'Product',
-    'Production',
-  ];
+  List<String> get _categories {
+    final values = _items.map((item) => item.category).toSet().toList()..sort();
+    return ['All', ...values];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadItems();
+  }
+
+  Future<void> _loadItems() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final items = await ApiService.fetchItems();
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        _isLoading = false;
+        if (!_categories.contains(_selectedCategory)) {
+          _selectedCategory = 'All';
+        }
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.toString();
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -108,7 +94,8 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
           _selectedCategory == 'All' || item.category == _selectedCategory;
       final matchesQuery = query.isEmpty ||
           item.name.toLowerCase().contains(query) ||
-          item.category.toLowerCase().contains(query);
+          item.category.toLowerCase().contains(query) ||
+          item.description.toLowerCase().contains(query);
       return matchesCategory && matchesQuery;
     }).toList();
   }
@@ -120,8 +107,11 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
     return Scaffold(
       backgroundColor: _background,
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
+        child: RefreshIndicator(
+          onRefresh: _loadItems,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
               sliver: SliverList(
@@ -162,7 +152,17 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                 ]),
               ),
             ),
-            if (items.isEmpty)
+            if (_isLoading)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_error != null)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: _buildErrorState(),
+              )
+            else if (items.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: _buildEmptyState(),
@@ -183,7 +183,8 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
                   ),
                 ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -412,6 +413,41 @@ class _FactoryDBScreenState extends State<FactoryDBScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.cloud_off_outlined, color: _muted, size: 36),
+            const SizedBox(height: 12),
+            Text(
+              'Could not load items',
+              style: TextStyle(
+                color: EFBSTheme.primaryText,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _error ?? 'Unknown error',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: _muted, fontSize: 10, height: 1.5),
+            ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: _loadItems,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try again'),
+            ),
+          ],
         ),
       ),
     );
