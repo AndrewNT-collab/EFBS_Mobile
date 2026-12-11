@@ -1,21 +1,21 @@
-import 'package:flutter/material.dart';
+import 'dart:io';\nimport 'package:flutter/material.dart';\nimport 'package:image_picker/image_picker.dart';\nimport '../../services/auth_service.dart';
 import '../../app/theme.dart';
 import '../tracker/tracker_screen.dart';
 import '../tracker/blueprint_detail_screen.dart';
 
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key, required this.onLogout, required this.onThemeChanged, required this.likedBlueprints, required this.savedBlueprints, required this.commentHistory});
+  const AccountScreen({super.key, required this.onLogout, required this.onThemeChanged, required this.likedBlueprints, required this.savedBlueprints, required this.commentHistory, this.user, this.onUserChanged});
   final VoidCallback onLogout;
   final ValueChanged<ThemeMode> onThemeChanged;
   final List<TrackerBlueprint> likedBlueprints;
   final List<TrackerBlueprint> savedBlueprints;
-  final List<TrackerComment> commentHistory;
+  final List<TrackerComment> commentHistory;\n  final EfbsUser? user;\n  final ValueChanged<EfbsUser>? onUserChanged;
   @override
   State<AccountScreen> createState() => _AccountScreenState();
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  String _displayName = 'Operator';
+  String _displayName = 'Operator';\n  bool _savingProfile = false;\n\n  @override\n  void initState() { super.initState(); _displayName = widget.user?.displayName ?? 'Operator'; }\n\n  Future<void> _pickAvatar() async {\n    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1024);\n    if (picked == null || !mounted) return;\n    await _saveProfile(avatarFile: File(picked.path));\n  }\n\n  Future<void> _saveProfile({String? displayName, File? avatarFile}) async {\n    setState(() => _savingProfile = true);\n    try {\n      final updated = await EfbsAuthService.instance.updateProfile(displayName: displayName, avatarFile: avatarFile);\n      if (!mounted) return;\n      setState(() { _displayName = updated.displayName; _savingProfile = false; });\n      widget.onUserChanged?.call(updated);\n      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profil berhasil diperbarui.')));\n    } catch (error) {\n      if (!mounted) return;\n      setState(() => _savingProfile = false);\n      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal memperbarui profil: $error')));\n    }\n  }
   ThemeMode _themeMode = ThemeMode.dark;
   String _page = 'overview';
 
@@ -25,7 +25,7 @@ class _AccountScreenState extends State<AccountScreen> {
       builder: (_) => _EditDisplayNameDialog(initialName: _displayName),
     );
     if (!mounted || result == null || result.isEmpty) return;
-    setState(() => _displayName = result);
+    await _saveProfile(displayName: result);
   }
 
   String get _themeName => _themeMode == ThemeMode.light ? 'Dark Blue' : 'Dark';
@@ -178,7 +178,7 @@ class _AccountScreenState extends State<AccountScreen> {
         decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(18),
           border: Border.all(color: EFBSTheme.accent.withValues(alpha: .22))),
         child: Column(children: [
-          _avatar(82),
+          Stack(alignment: Alignment.bottomRight, children: [\n            _avatar(82),\n            IconButton.filled(onPressed: _savingProfile ? null : _pickAvatar, icon: const Icon(Icons.camera_alt_rounded, size: 17), style: IconButton.styleFrom(backgroundColor: EFBSTheme.accent, foregroundColor: Colors.black)),\n          ]),
           const SizedBox(height: 13),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Flexible(child: Text(_displayName, overflow: TextOverflow.ellipsis,
@@ -187,9 +187,9 @@ class _AccountScreenState extends State<AccountScreen> {
             const Icon(Icons.workspace_premium_outlined, color: EFBSTheme.accent, size: 18),
           ]),
           const SizedBox(height: 5),
-          const Text('ENDFIELD OPERATOR', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
+          Text(widget.user == null ? 'GUEST OPERATOR' : '@${widget.user!.discordUsername}', style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11)),\n          const SizedBox(height: 5),\n          const Text('ENDFIELD OPERATOR', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
           const SizedBox(height: 15),
-          OutlinedButton.icon(onPressed: _editName, icon: const Icon(Icons.edit_outlined, size: 16), label: const Text('EDIT DISPLAY NAME')),
+          OutlinedButton.icon(onPressed: _savingProfile ? null : _editName, icon: const Icon(Icons.edit_outlined, size: 16), label: const Text('EDIT DISPLAY NAME')),
         ]),
       ),
       const SizedBox(height: 24),
@@ -333,8 +333,12 @@ class _AccountScreenState extends State<AccountScreen> {
     width: size, height: size,
     decoration: BoxDecoration(shape: BoxShape.circle,
       color: EFBSTheme.accent.withValues(alpha: .12),
-      border: Border.all(color: EFBSTheme.accent, width: 1.4)),
-    child: Icon(Icons.person_rounded, color: EFBSTheme.accent, size: size * .52),
+      border: Border.all(color: EFBSTheme.accent, width: 1.4),
+      image: widget.user?.avatarUrl.isNotEmpty == true
+        ? DecorationImage(image: NetworkImage(widget.user!.avatarUrl), fit: BoxFit.cover)
+        : null),
+    child: widget.user?.avatarUrl.isNotEmpty == true ? null
+      : Icon(Icons.person_rounded, color: EFBSTheme.accent, size: size * .52),
   );
 
   Widget _heading(String value) => Text(value,
