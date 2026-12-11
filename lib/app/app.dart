@@ -74,7 +74,7 @@ class _AppFlowState extends State<AppFlow> {
 
   Future<void> _logout() async {
     await EfbsAuthService.instance.signOut();
-    if (mounted) setState(() { _enteredApp = false; _user = null; });
+    if (mounted) setState(() { _enteredApp = true; _user = null; });
   }
 
   @override
@@ -122,17 +122,17 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
-  void _navigateTo(int index) => setState(() => _selectedIndex = index);
+  void _navigateTo(int index) => setState(() => _selectedIndex = index);\n\n  Future<void> _logoutAndReturnHome() async {\n    widget.onLogout();\n    if (mounted) setState(() => _selectedIndex = 0);\n  }
 
   @override
   Widget build(BuildContext context) {
     final screens = [
-      DashboardScreen(onNavigate: _navigateTo, isLoggedIn: widget.user != null, user: widget.user, onProfileTap: () => _navigateTo(4)),
+      DashboardScreen(onNavigate: _navigateTo, isLoggedIn: widget.user != null, user: widget.user, onProfileTap: () => _navigateTo(4), onLoginTap: widget.user == null ? () => _navigateTo(4) : null),
       FactoryDBScreen(),
       MapScreen(),
       TrackerScreen(onCollectionsChanged: _updateCollections),
       AccountScreen(
-        onLogout: widget.onLogout,
+        onLogout: _logoutAndReturnHome,
         onThemeChanged: widget.onThemeChanged,
         likedBlueprints: _likedBlueprints,
         savedBlueprints: _savedBlueprints,
