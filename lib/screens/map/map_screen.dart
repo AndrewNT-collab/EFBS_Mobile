@@ -1,8 +1,11 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key});
+  const MapScreen({super.key, this.onAreaSelected});
+  final ValueChanged<String>? onAreaSelected;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -14,6 +17,13 @@ class _MapScreenState extends State<MapScreen> {
   static const Color _accent = Color(0xFFF2C94C);
 
   String? _selectedMap;
+  String? _selectedArea;
+  static const String _wulingMapAsset = 'assets/maps/wuling.png.b64';
+  Future<Uint8List>? _wulingBytes;
+
+  Future<Uint8List> _loadWulingMap() => _wulingBytes ??= rootBundle
+      .loadString(_wulingMapAsset)
+      .then((value) => base64Decode(value.trim()));
 
   final List<_MapInfo> _maps = const [
     _MapInfo(
@@ -92,31 +102,40 @@ class _MapScreenState extends State<MapScreen> {
           borderRadius: BorderRadius.circular(18),
           child: InteractiveViewer(
             minScale: 1.0,
-            maxScale: 4.0,
+            maxScale: 5.0,
             panEnabled: true,
             scaleEnabled: true,
             boundaryMargin: const EdgeInsets.all(80),
-            clipBehavior: Clip.none,
             child: AspectRatio(
-              aspectRatio: 0.82,
+              aspectRatio: 1,
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  return CustomPaint(
-                    painter: _MapArtworkPainter(darkBlue: EFBSTheme.isDarkBlue),
-                    child: Stack(
-                      children: [
-                        for (var i = 0; i < map.areas.length; i++)
-                          _AreaMarker(
-                            name: map.areas[i],
-                            left: 0.12 + (i % 2) * 0.39,
-                            top: 0.20 + i * 0.22,
-                            mapWidth: constraints.maxWidth,
-                            mapHeight: constraints.maxHeight,
-                            onTap: () => _showAreaInfo(map, map.areas[i]),
-                          ),
-                      ],
-                    ),
-                  );
+                  final isWuling = map.name == 'Wuling';
+                  final markers = isWuling
+                      ? const [(0.49, 0.145, 'Main PAC'), (0.61, 0.70, 'Sub PAC'), (0.56, 0.88, 'Sub PAC')]
+                      : const [(0.16, 0.30, 'Sub PAC'), (0.62, 0.18, 'Sub PAC'), (0.31, 0.48, 'Main PAC'), (0.91, 0.51, 'Sub PAC')];
+                  return Stack(fit: StackFit.expand, children: [
+                    if (isWuling)
+                      FutureBuilder<Uint8List>(
+                        future: _loadWulingMap(),
+                        builder: (context, snapshot) => snapshot.hasData
+                            ? Image.memory(snapshot.data!, fit: BoxFit.contain)
+                            : const ColoredBox(color: Colors.black),
+                      )
+                    else
+                      CustomPaint(painter: _MapArtworkPainter(darkBlue: EFBSTheme.isDarkBlue)),
+                    for (var i = 0; i < markers.length; i++)
+                      _AreaMarker(
+                        name: markers[i].$3,
+                        number: i + 1,
+                        isMain: markers[i].$3 == 'Main PAC',
+                        left: markers[i].$1,
+                        top: markers[i].$2,
+                        mapWidth: constraints.maxWidth,
+                        mapHeight: constraints.maxHeight,
+                        onTap: () => _selectArea(map, markers[i].$3),
+                      ),
+                  ]);
                 },
               ),
             ),
@@ -155,6 +174,12 @@ class _MapScreenState extends State<MapScreen> {
         ),
       ],
     );
+  }
+
+  void _selectArea(_MapInfo map, String area) {
+    Navigator.of(context).pop();
+    // The selected production area is handed to the Tracker tab by the app shell.
+    widget.onAreaSelected?.call(area);
   }
 
   void _showAreaInfo(_MapInfo map, String area) {
@@ -271,6 +296,8 @@ class _MapCard extends StatelessWidget {
 class _AreaMarker extends StatelessWidget {
   const _AreaMarker({
     required this.name,
+    required this.number,
+    required this.isMain,
     required this.left,
     required this.top,
     required this.mapWidth,
@@ -279,6 +306,8 @@ class _AreaMarker extends StatelessWidget {
   });
 
   final String name;
+  final int number;
+  final bool isMain;
   final double left;
   final double top;
   final double mapWidth;
@@ -292,39 +321,37 @@ class _AreaMarker extends StatelessWidget {
       top: top * mapHeight,
       child: GestureDetector(
         onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: const Color(0xE60B1424),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFF2C94C), width: 1),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.location_on_rounded,
-                  color: Color(0xFFF2C94C),
-                  size: 15,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  name,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 27, height: 27,
+            decoration: BoxDecoration(
+              color: isMain ? const Color(0xFFFFD000) : const Color(0xE6101418),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFFFD000), width: 2),
+              boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 5)],
             ),
+            child: Center(child: Text('$number', style: TextStyle(
+              color: isMain ? Colors.black : const Color(0xFFFFD000),
+              fontSize: 12, fontWeight: FontWeight.w900))),
           ),
-        ),
+          const SizedBox(height: 3),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xE6101418),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: const Color(0xFFFFD000).withValues(alpha: .8)),
+            ),
+            child: Text(name, style: const TextStyle(color: Colors.white,
+              fontSize: 9, fontWeight: FontWeight.w800)),
+          ),
+        ]),
       ),
     );
   }
 }
+
+class _MapArtworkPainter}
 
 class _MapArtworkPainter extends CustomPainter {
   const _MapArtworkPainter({required this.darkBlue});
