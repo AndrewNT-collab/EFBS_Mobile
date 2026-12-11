@@ -66,6 +66,12 @@ class _TrackerScreenState extends State<TrackerScreen> {
   String _selectedArea = 'All Areas';
 
   @override
+  void initState() {
+    super.initState();
+    _selectedArea = widget.initialArea ?? 'All Areas';
+  }
+
+  @override
   void didUpdateWidget(covariant TrackerScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialArea != null && widget.initialArea != oldWidget.initialArea) {
