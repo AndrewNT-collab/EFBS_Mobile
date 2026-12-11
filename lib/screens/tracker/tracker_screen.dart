@@ -46,8 +46,10 @@ class TrackerBlueprint {
 }
 
 class TrackerScreen extends StatefulWidget {
-  const TrackerScreen({super.key, required this.onCollectionsChanged});
+  const TrackerScreen({super.key, required this.onCollectionsChanged, this.initialArea, this.onAreaFilterApplied});
   final void Function(List<TrackerBlueprint> liked, List<TrackerBlueprint> saved, List<TrackerComment> comments) onCollectionsChanged;
+  final String? initialArea;
+  final ValueChanged<String>? onAreaFilterApplied;
 
   @override
   State<TrackerScreen> createState() => _TrackerScreenState();
@@ -62,6 +64,14 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
   final TextEditingController _searchController = TextEditingController();
   String _selectedArea = 'All Areas';
+
+  @override
+  void didUpdateWidget(covariant TrackerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialArea != null && widget.initialArea != oldWidget.initialArea) {
+      setState(() => _selectedArea = widget.initialArea!);
+    }
+  }
   String _sortBy = 'Default';
   int _selectedTab = 0;
   final List<TrackerBlueprint> _userBlueprints = [];
