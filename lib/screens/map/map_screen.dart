@@ -11,31 +11,31 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   static Color get _background => EFBSTheme.background;
-  static Color get _surface => EFBSTheme.surface;
-  static const Color _accent = Color(0xFFF2C94C);
 
   String? _selectedMap;
-  String? _selectedArea;
   final TransformationController _mapTransform = TransformationController();
   String? _transformedMap;
+
+  final List<_MapInfo> _maps = const [
+    _MapInfo(
+      name: 'Wuling',
+      subtitle: 'Wuling Exploration Map',
+      assetPath: 'assets/maps/wuling.jpg',
+      areas: ['Main PAC', 'Sub PAC'],
+    ),
+    _MapInfo(
+      name: 'Valley - IV',
+      subtitle: 'Valley IV Exploration Map',
+      assetPath: 'assets/maps/valley.jpg',
+      areas: ['Main PAC', 'Sub PAC'],
+    ),
+  ];
 
   @override
   void dispose() {
     _mapTransform.dispose();
     super.dispose();
   }
-  final List<_MapInfo> _maps = const [
-    _MapInfo(
-      name: 'Wuling',
-      subtitle: 'Wuling Exploration Map',
-      areas: ['Main PAC', 'Sub PAC'],
-    ),
-    _MapInfo(
-      name: 'Valley - IV',
-      subtitle: 'Valley IV Exploration Map',
-      areas: ['Main PAC', 'Sub PAC'],
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +53,10 @@ class _MapScreenState extends State<MapScreen> {
             ? null
             : IconButton(
                 tooltip: 'Back to maps',
-                onPressed: () => setState(() => _selectedMap = null),
+                onPressed: () => setState(() {
+                  _selectedMap = null;
+                  _transformedMap = null;
+                }),
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
       ),
@@ -93,23 +96,35 @@ class _MapScreenState extends State<MapScreen> {
 
   Widget _buildMapDetail(_MapInfo map) {
     final isWuling = map.name == 'Wuling';
+    // Coordinates are normalized to the square source image (0.0 - 1.0).
+    // Adjust these marker positions to match the PAC dots in the supplied maps.
     final markers = isWuling
-        ? const [(0.49, 0.145, 'Main PAC'), (0.61, 0.70, 'Sub PAC'), (0.56, 0.88, 'Sub PAC')]
-        : const [(0.16, 0.30, 'Sub PAC'), (0.62, 0.18, 'Sub PAC'), (0.31, 0.48, 'Main PAC'), (0.91, 0.51, 'Sub PAC')];
+        ? const [
+            (0.49, 0.145, 'Main PAC'),
+            (0.61, 0.70, 'Sub PAC'),
+            (0.56, 0.88, 'Sub PAC'),
+          ]
+        : const [
+            (0.16, 0.30, 'Sub PAC'),
+            (0.62, 0.18, 'Sub PAC'),
+            (0.31, 0.48, 'Main PAC'),
+            (0.91, 0.51, 'Sub PAC'),
+          ];
 
     return LayoutBuilder(
       builder: (context, viewport) {
         const zoom = 1.65;
-        final mapWidth = viewport.maxWidth;
-        final mapHeight = viewport.maxHeight;
+        final mapSize = viewport.maxWidth;
+        final viewportHeight = viewport.maxHeight;
+
         if (_transformedMap != map.name) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted || _selectedMap != map.name) return;
-            final main = markers.firstWhere((m) => m.$3 == 'Main PAC');
+            final main = markers.firstWhere((marker) => marker.$3 == 'Main PAC');
             _mapTransform.value = Matrix4.identity()
               ..translate(
-                mapWidth / 2 - main.$1 * mapWidth * zoom,
-                mapHeight / 2 - main.$2 * mapHeight * zoom,
+                viewport.maxWidth / 2 - main.$1 * mapSize * zoom,
+                viewportHeight / 2 - main.$2 * mapSize * zoom,
               )
               ..scale(zoom);
             _transformedMap = map.name;
@@ -119,75 +134,49 @@ class _MapScreenState extends State<MapScreen> {
         return ClipRect(
           child: InteractiveViewer(
             transformationController: _mapTransform,
-            constrained: true,
-            alignment: Alignment.topLeft,
+            constrained: false,
             minScale: 0.65,
             maxScale: 4.5,
             panEnabled: true,
             scaleEnabled: true,
-            boundaryMargin: EdgeInsets.zero,
+            boundaryMargin: const EdgeInsets.all(120),
             clipBehavior: Clip.hardEdge,
             child: SizedBox(
-              width: mapWidth,
-              height: mapHeight,
-              child: Stack(fit: StackFit.expand, children: [
-                CustomPaint(painter: _MapArtworkPainter(darkBlue: EFBSTheme.isDarkBlue)),
-                for (var i = 0; i < markers.length; i++)
-                  _AreaMarker(
-                    name: markers[i].$3,
-                    number: markers[i].$3 == 'Main PAC' ? 1 : i + 1,
-                    isMain: markers[i].$3 == 'Main PAC',
-                    left: markers[i].$1,
-                    top: markers[i].$2,
-                    mapWidth: mapWidth,
-                    mapHeight: mapHeight,
-                    onTap: () => _selectArea(map, markers[i].$3),
+              width: mapSize,
+              height: mapSize,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    map.assetPath,
+                    fit: BoxFit.fill,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      color: const Color(0xFF252D2B),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        'Map image not found. Check: ${map.assetPath}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white70),
+                      ),
+                    ),
                   ),
-              ]),
+                  for (var i = 0; i < markers.length; i++)
+                    _AreaMarker(
+                      name: markers[i].$3,
+                      number: markers[i].$3 == 'Main PAC' ? 1 : i + 1,
+                      isMain: markers[i].$3 == 'Main PAC',
+                      left: markers[i].$1,
+                      top: markers[i].$2,
+                      mapSize: mapSize,
+                      onTap: () => widget.onAreaSelected?.call(markers[i].$3),
+                    ),
+                ],
+              ),
             ),
           ),
         );
       },
-    );
-  }
-
-  void _selectArea(_MapInfo map, String area) {
-    // The selected production area is handed to the Tracker tab by the app shell.
-    widget.onAreaSelected?.call(area);
-  }
-
-  void _showAreaInfo(_MapInfo map, String area) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: _surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 22, 22, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.location_on_rounded, color: _accent, size: 28),
-            const SizedBox(height: 10),
-            Text(
-              area,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Region: ${map.name}',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.65)),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Blueprint filtering will be connected when the Tracker screen is integrated.',
-              style: TextStyle(color: Colors.white70, height: 1.45),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -196,11 +185,13 @@ class _MapInfo {
   const _MapInfo({
     required this.name,
     required this.subtitle,
+    required this.assetPath,
     required this.areas,
   });
 
   final String name;
   final String subtitle;
+  final String assetPath;
   final List<String> areas;
 }
 
@@ -224,7 +215,15 @@ class _MapCard extends StatelessWidget {
             SizedBox(
               height: 164,
               width: double.infinity,
-              child: CustomPaint(painter: _MapArtworkPainter(darkBlue: EFBSTheme.isDarkBlue)),
+              child: Image.asset(
+                map.assetPath,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  color: const Color(0xFF252D2B),
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.map_rounded, color: Colors.white54, size: 42),
+                ),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -236,10 +235,7 @@ class _MapCard extends StatelessWidget {
                       children: [
                         Text(
                           map.name,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -274,8 +270,7 @@ class _AreaMarker extends StatelessWidget {
     required this.isMain,
     required this.left,
     required this.top,
-    required this.mapWidth,
-    required this.mapHeight,
+    required this.mapSize,
     required this.onTap,
   });
 
@@ -284,122 +279,59 @@ class _AreaMarker extends StatelessWidget {
   final bool isMain;
   final double left;
   final double top;
-  final double mapWidth;
-  final double mapHeight;
+  final double mapSize;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      left: left * mapWidth,
-      top: top * mapHeight,
+      left: left * mapSize - 14,
+      top: top * mapSize - 14,
       child: GestureDetector(
         onTap: onTap,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 27, height: 27,
-            decoration: BoxDecoration(
-              color: isMain ? const Color(0xFFFFD000) : const Color(0xE6101418),
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFFFD000), width: 2),
-              boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 5)],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 27,
+              height: 27,
+              decoration: BoxDecoration(
+                color: isMain ? const Color(0xFFFFD000) : const Color(0xE6101418),
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFFFD000), width: 2),
+                boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 5)],
+              ),
+              child: Center(
+                child: Text(
+                  '$number',
+                  style: TextStyle(
+                    color: isMain ? Colors.black : const Color(0xFFFFD000),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
             ),
-            child: Center(child: Text('$number', style: TextStyle(
-              color: isMain ? Colors.black : const Color(0xFFFFD000),
-              fontSize: 12, fontWeight: FontWeight.w900))),
-          ),
-          const SizedBox(height: 3),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0xE6101418),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0xFFFFD000).withValues(alpha: .8)),
+            const SizedBox(height: 3),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xE6101418),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: const Color(0xFFFFD000).withValues(alpha: .8)),
+              ),
+              child: Text(
+                name,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
-            child: Text(name, style: const TextStyle(color: Colors.white,
-              fontSize: 9, fontWeight: FontWeight.w800)),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
-}
-
-class _MapArtworkPainter extends CustomPainter {
-  const _MapArtworkPainter({required this.darkBlue});
-
-  final bool darkBlue;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final background = Paint()
-      ..color = darkBlue ? const Color(0xFF172B3D) : const Color(0xFF252D2B);
-    canvas.drawRect(rect, background);
-
-    final terrain = Paint()
-      ..color = darkBlue ? const Color(0xFF24445A) : const Color(0xFF34433B)
-      ..style = PaintingStyle.fill;
-    final path = Path()
-      ..moveTo(0, size.height * 0.18)
-      ..quadraticBezierTo(size.width * 0.28, size.height * 0.02,
-          size.width * 0.48, size.height * 0.22)
-      ..quadraticBezierTo(size.width * 0.76, size.height * 0.34,
-          size.width, size.height * 0.12)
-      ..lineTo(size.width, size.height * 0.82)
-      ..quadraticBezierTo(size.width * 0.62, size.height * 0.68,
-          size.width * 0.42, size.height * 0.90)
-      ..quadraticBezierTo(size.width * 0.18, size.height,
-          0, size.height * 0.76)
-      ..close();
-    canvas.drawPath(path, terrain);
-
-    final contour = Paint()
-      ..color = (darkBlue ? const Color(0xFF6D9CB5) : const Color(0xFF71816A)).withValues(alpha: 0.48)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    for (var i = 0; i < 7; i++) {
-      final inset = i * 13.0;
-      final contourPath = Path()
-        ..moveTo(-20 + inset, size.height * (0.22 + i * 0.035))
-        ..cubicTo(
-          size.width * 0.24,
-          size.height * (0.05 + i * 0.06),
-          size.width * 0.68,
-          size.height * (0.48 - i * 0.025),
-          size.width + 20 - inset,
-          size.height * (0.22 + i * 0.075),
-        );
-      canvas.drawPath(contourPath, contour);
-    }
-
-    final river = Paint()
-      ..color = darkBlue ? const Color(0xFF4F91B2) : const Color(0xFF537F85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.055
-      ..strokeCap = StrokeCap.round;
-    final riverPath = Path()
-      ..moveTo(size.width * 0.12, size.height * 0.94)
-      ..cubicTo(size.width * 0.34, size.height * 0.68,
-          size.width * 0.54, size.height * 0.88,
-          size.width * 0.72, size.height * 0.48)
-      ..cubicTo(size.width * 0.84, size.height * 0.24,
-          size.width * 0.90, size.height * 0.34,
-          size.width * 1.04, size.height * 0.08);
-    canvas.drawPath(riverPath, river);
-
-    final grid = Paint()
-      ..color = Colors.white.withValues(alpha: 0.045)
-      ..strokeWidth = 1;
-    for (var x = 0.0; x < size.width; x += 28) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
-    }
-    for (var y = 0.0; y < size.height; y += 28) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _MapArtworkPainter oldDelegate) =>
-      oldDelegate.darkBlue != darkBlue;
 }
