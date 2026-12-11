@@ -186,7 +186,7 @@ class EfbsAuthService {
     )
       ..headers['Accept'] = 'application/json'
       ..headers['Authorization'] = 'Bearer $token'
-      ..headers['X-HTTP-Method-Override'] = 'PUT';
+      ..fields['_method'] = 'PUT';
 
     if (displayName != null) request.fields['display_name'] = displayName;
     if (avatarFile != null) {
