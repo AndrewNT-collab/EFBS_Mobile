@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 
@@ -19,13 +16,6 @@ class _MapScreenState extends State<MapScreen> {
 
   String? _selectedMap;
   String? _selectedArea;
-  static const String _wulingMapAsset = 'assets/maps/wuling.png.b64';
-  Future<Uint8List>? _wulingBytes;
-
-  Future<Uint8List> _loadWulingMap() => _wulingBytes ??= rootBundle
-      .loadString(_wulingMapAsset)
-      .then((value) => base64Decode(value.trim()));
-
   final List<_MapInfo> _maps = const [
     _MapInfo(
       name: 'Wuling',
@@ -116,15 +106,7 @@ class _MapScreenState extends State<MapScreen> {
                       ? const [(0.49, 0.145, 'Main PAC'), (0.61, 0.70, 'Sub PAC'), (0.56, 0.88, 'Sub PAC')]
                       : const [(0.16, 0.30, 'Sub PAC'), (0.62, 0.18, 'Sub PAC'), (0.31, 0.48, 'Main PAC'), (0.91, 0.51, 'Sub PAC')];
                   return Stack(fit: StackFit.expand, children: [
-                    if (isWuling)
-                      FutureBuilder<Uint8List>(
-                        future: _loadWulingMap(),
-                        builder: (context, snapshot) => snapshot.hasData
-                            ? Image.memory(snapshot.data!, fit: BoxFit.contain)
-                            : const ColoredBox(color: Colors.black),
-                      )
-                    else
-                      CustomPaint(painter: _MapArtworkPainter(darkBlue: EFBSTheme.isDarkBlue)),
+                    CustomPaint(painter: _MapArtworkPainter(darkBlue: EFBSTheme.isDarkBlue)),
                     for (var i = 0; i < markers.length; i++)
                       _AreaMarker(
                         name: markers[i].$3,
