@@ -85,6 +85,7 @@ class _AppFlowState extends State<AppFlow> {
       onLogout: _logout,
       onThemeChanged: widget.onThemeChanged,
       user: _user,
+      onLoginWithDiscord: _loginWithDiscord,
       onUserChanged: (user) => setState(() => _user = user),
     );
   }
@@ -97,19 +98,22 @@ class MainNavigation extends StatefulWidget {
     required this.onThemeChanged,
     this.user,
     required this.onUserChanged,
+    required this.onLoginWithDiscord,
   });
 
   final VoidCallback onLogout;
   final ValueChanged<ThemeMode> onThemeChanged;
   final EfbsUser? user;
-  final ValueChanged<EfbsUser> onUserChanged;\n  final VoidCallback onLoginWithDiscord;
+  final ValueChanged<EfbsUser> onUserChanged;
+  final VoidCallback onLoginWithDiscord;
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
 class _MainNavigationState extends State<MainNavigation> {
-  int _selectedIndex = 0;\n  bool _openCommandCenter = false;
+  int _selectedIndex = 0;
+  bool _openCommandCenter = false;
   List<TrackerBlueprint> _likedBlueprints = [];
   List<TrackerBlueprint> _savedBlueprints = [];
   List<TrackerComment> _commentHistory = [];
@@ -122,7 +126,14 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
-  void _navigateTo(int index) => setState(() { _selectedIndex = index; if (index == 4) _openCommandCenter = false; });\n\n  void _openProfile() => setState(() { _selectedIndex = 4; _openCommandCenter = true; });\n\n  Future<void> _logoutAndReturnHome() async {\n    widget.onLogout();\n    if (mounted) setState(() => _selectedIndex = 0);\n  }
+  void _navigateTo(int index) => setState(() { _selectedIndex = index; if (index == 4) _openCommandCenter = false; });
+
+  void _openProfile() => setState(() { _selectedIndex = 4; _openCommandCenter = true; });
+
+  Future<void> _logoutAndReturnHome() async {
+    widget.onLogout();
+    if (mounted) setState(() => _selectedIndex = 0);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +149,7 @@ class _MainNavigationState extends State<MainNavigation> {
         savedBlueprints: _savedBlueprints,
         commentHistory: _commentHistory,
         user: widget.user,
+        initialPage: _openCommandCenter ? 'operator' : 'overview',
         onUserChanged: widget.onUserChanged,
       ),
     ];
