@@ -267,57 +267,112 @@ class _AccountScreenState extends State<AccountScreen> {
     ],
   );
 
+  String get _roleKey {
+    final role = (widget.user?.role ?? 'guest').toLowerCase().replaceAll('-', '_');
+    if (role.contains('admin') || role.contains('endministrator')) return 'admin';
+    if (role == 'guest' || widget.user == null) return 'guest';
+    return 'operator';
+  }
+
+  String get _roleLabel => switch (_roleKey) {
+    'admin' => 'ENDMINISTRATOR',
+    'guest' => 'GUEST',
+    _ => 'OPERATOR',
+  };
+
   Widget _operatorProfile() => ListView(
     key: const ValueKey('operator'),
     padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
     children: [
       Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: EFBSTheme.accent.withValues(alpha: .22))),
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+        decoration: BoxDecoration(
+          color: EFBSTheme.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: EFBSTheme.accent.withValues(alpha: .24)),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF242A2E), Color(0xFF171B1E)],
+          ),
+        ),
         child: Column(children: [
           Stack(alignment: Alignment.bottomRight, children: [
-            _avatar(82),
-            IconButton.filled(onPressed: _savingProfile ? null : _pickAvatar, icon: const Icon(Icons.camera_alt_rounded, size: 17), style: IconButton.styleFrom(backgroundColor: EFBSTheme.accent, foregroundColor: Colors.black)),
+            _avatar(104),
+            IconButton.filled(
+              onPressed: _savingProfile ? null : _pickAvatar,
+              icon: const Icon(Icons.camera_alt_rounded, size: 17),
+              style: IconButton.styleFrom(
+                backgroundColor: EFBSTheme.accent,
+                foregroundColor: Colors.black,
+              ),
+            ),
           ]),
-          const SizedBox(height: 13),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Flexible(child: Text(_displayName, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900))),
-            const SizedBox(width: 6),
-            const Icon(Icons.workspace_premium_outlined, color: EFBSTheme.accent, size: 18),
-          ]),
-          const SizedBox(height: 5),
-          Text(widget.user == null ? 'GUEST OPERATOR' : '@${widget.user!.discordUsername}', style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11)),
-          const SizedBox(height: 5),
-          const Text('ENDFIELD OPERATOR', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 9, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 15),
-          OutlinedButton.icon(onPressed: _savingProfile ? null : _editName, icon: const Icon(Icons.edit_outlined, size: 16), label: const Text('EDIT DISPLAY NAME')),
+          const SizedBox(height: 18),
+          const Text('WELCOME,', style: TextStyle(
+            color: EFBSTheme.secondaryText, fontSize: 10,
+            fontWeight: FontWeight.w800, letterSpacing: 2,
+          )),
+          const SizedBox(height: 6),
+          Text(_displayName, textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 24,
+              fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: .22),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withValues(alpha: .08)),
+            ),
+            child: Text('UID  ${widget.user?.uid.isNotEmpty == true ? widget.user!.uid : '—'}',
+              style: const TextStyle(color: EFBSTheme.secondaryText,
+                fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: .7)),
+          ),
+          const SizedBox(height: 20),
+          _RoleEmblem(role: _roleKey, label: _roleLabel),
+          const SizedBox(height: 18),
+          if (widget.user?.discordUsername.isNotEmpty == true)
+            Text('@${widget.user!.discordUsername}',
+              style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11)),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _savingProfile ? null : _editName,
+            icon: const Icon(Icons.edit_outlined, size: 16),
+            label: const Text('EDIT DISPLAY NAME'),
+          ),
         ]),
       ),
       const SizedBox(height: 24),
       _heading('ACCOUNT INFORMATION'),
       const SizedBox(height: 10),
       _detailCard([
-        _detail(Icons.alternate_email_rounded, 'Discord Username', 'Available after Discord login'),
-        _detail(Icons.fingerprint_rounded, 'EFBS UID', 'Generated once when your account is created', last: true),
+        _detail(Icons.alternate_email_rounded, 'Discord Username',
+          widget.user?.discordUsername.isNotEmpty == true ? '@${widget.user!.discordUsername}' : 'Guest account'),
+        _detail(Icons.fingerprint_rounded, 'EFBS UID',
+          widget.user?.uid.isNotEmpty == true ? widget.user!.uid : 'Not available for guest accounts',
+          last: true),
       ]),
       const SizedBox(height: 24),
-      _heading('OPERATOR BADGES'),
+      _heading('OPERATOR BADGE'),
       const SizedBox(height: 10),
       Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: EFBSTheme.surface, borderRadius: BorderRadius.circular(16),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: EFBSTheme.surface,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.white.withValues(alpha: .06))),
-        child: const Row(children: [
-          Expanded(child: _Badge(label: 'GUEST')), SizedBox(width: 9),
-          Expanded(child: _Badge(label: 'OPERATOR')), SizedBox(width: 9),
-          Expanded(child: _Badge(label: 'ENDMINISTRATOR')),
+        child: Row(children: [
+          _RoleEmblem(role: _roleKey, label: _roleLabel, compact: true),
+          const SizedBox(width: 14),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_roleLabel, style: const TextStyle(color: Colors.white,
+              fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: .8)),
+            const SizedBox(height: 5),
+            const Text('Your current account rank in Endfield Blueprint System.',
+              style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 10, height: 1.4)),
+          ])),
         ]),
       ),
-      const SizedBox(height: 12),
-      const Text('Your account role determines which operator badge is displayed.',
-        style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 10, height: 1.45)),
     ],
   );
 
