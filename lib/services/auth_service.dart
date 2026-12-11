@@ -26,14 +26,34 @@ class EfbsUser {
   final String avatarUrl;
   final bool customAvatar;
 
+  static String _resolveImageUrl(dynamic value) {
+    final raw = (value ?? '').toString();
+    if (raw.isEmpty) return '';
+
+    final uri = Uri.tryParse(raw);
+    if (uri == null || !uri.hasAuthority || uri.host != 'endfieldbp.test') {
+      return raw;
+    }
+
+    // Laravel may return an absolute local URL. Rewrite only its origin to
+    // the same public host used by the mobile API, preserving the image path.
+    final publicApi = Uri.parse(ApiConfig.baseUrl);
+    return uri.replace(
+      scheme: publicApi.scheme,
+      host: publicApi.host,
+      port: publicApi.hasPort ? publicApi.port : null,
+    ).toString();
+  }
+
   factory EfbsUser.fromJson(Map<String, dynamic> json) => EfbsUser(
         uid: (json['uid'] ?? '').toString(),
         displayName:
             (json['display_name'] ?? json['name'] ?? 'Operator').toString(),
         role: (json['role'] ?? 'user').toString(),
         discordUsername: (json['discord_username'] ?? '').toString(),
-        avatarUrl:
-            (json['avatar_url'] ?? json['discord_avatar'] ?? '').toString(),
+        avatarUrl: _resolveImageUrl(
+          json['avatar_url'] ?? json['discord_avatar'],
+        ),
         customAvatar: json['custom_avatar'] == true || json['custom_avatar'] == 1,
       );
 }
