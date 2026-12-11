@@ -52,7 +52,11 @@ class _AppFlowState extends State<AppFlow> {
   bool _enteredApp = false;
   EfbsUser? _user;
 
-  void _finishSplash() async {\n    final user = await EfbsAuthService.instance.restoreSession();\n    if (!mounted) return;\n    setState(() { _user = user; _enteredApp = user != null; _showSplash = false; });\n  }
+  void _finishSplash() async {
+    final user = await EfbsAuthService.instance.restoreSession();
+    if (!mounted) return;
+    setState(() { _user = user; _enteredApp = user != null; _showSplash = false; });
+  }
   void _continueAsGuest() => setState(() { _enteredApp = true; _user = null; });
 
   Future<void> _loginWithDiscord() async {
@@ -80,7 +84,8 @@ class _AppFlowState extends State<AppFlow> {
     return MainNavigation(
       onLogout: _logout,
       onThemeChanged: widget.onThemeChanged,
-      user: _user,\n      onUserChanged: (user) => setState(() => _user = user),
+      user: _user,
+      onUserChanged: (user) => setState(() => _user = user),
     );
   }
 }
@@ -95,7 +100,8 @@ class MainNavigation extends StatefulWidget {
 
   final VoidCallback onLogout;
   final ValueChanged<ThemeMode> onThemeChanged;
-  final EfbsUser? user;\n  final ValueChanged<EfbsUser> onUserChanged;
+  final EfbsUser? user;
+  final ValueChanged<EfbsUser> onUserChanged;
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -129,7 +135,9 @@ class _MainNavigationState extends State<MainNavigation> {
         onThemeChanged: widget.onThemeChanged,
         likedBlueprints: _likedBlueprints,
         savedBlueprints: _savedBlueprints,
-        commentHistory: _commentHistory,\n        user: widget.user,\n        onUserChanged: widget.onUserChanged,
+        commentHistory: _commentHistory,
+        user: widget.user,
+        onUserChanged: widget.onUserChanged,
       ),
     ];
 
