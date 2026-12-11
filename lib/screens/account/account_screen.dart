@@ -1,7 +1,8 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:image_cropper/image_cropper.dart';
+import 'package:crop_your_image/crop_your_image.dart';
 import '../../services/auth_service.dart';
 import '../../app/theme.dart';
 import '../tracker/tracker_screen.dart';
@@ -28,44 +29,33 @@ class _AccountScreenState extends State<AccountScreen> {
   void initState() { super.initState(); _displayName = widget.user?.displayName ?? 'Operator'; }
 
   Future<void> _pickAvatar() async {
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 95,
-      maxWidth: 2048,
-    );
-    if (picked == null || !mounted) return;
-
     try {
-      final cropped = await ImageCropper().cropImage(
-        sourcePath: picked.path,
-        compressFormat: ImageCompressFormat.jpg,
-        compressQuality: 90,
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: 'Crop Profile Photo',
-            toolbarColor: EFBSTheme.surface,
-            toolbarWidgetColor: EFBSTheme.accent,
-            activeControlsWidgetColor: EFBSTheme.accent,
-            backgroundColor: EFBSTheme.background,
-            dimmedLayerColor: Colors.black,
-            cropStyle: CropStyle.circle,
-            lockAspectRatio: false,
-            hideBottomControls: false,
-          ),
-          IOSUiSettings(
-            title: 'Crop Profile Photo',
-            aspectRatioLockEnabled: false,
-            resetAspectRatioEnabled: true,
-            aspectRatioPickerButtonHidden: false,
-          ),
-        ],
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 95,
+        maxWidth: 2048,
       );
-      if (cropped == null || !mounted) return;
-      await _saveProfile(avatarFile: File(cropped.path));
+      if (picked == null || !mounted) return;
+
+      final sourceBytes = await File(picked.path).readAsBytes();
+      if (!mounted) return;
+      final croppedBytes = await showDialog<Uint8List>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => _AvatarCropDialog(imageBytes: sourceBytes),
+      );
+      if (croppedBytes == null || !mounted) return;
+
+      final output = File(
+        '${Directory.systemTemp.path}/efbs_avatar_${DateTime.now().microsecondsSinceEpoch}.png',
+      );
+      await output.writeAsBytes(croppedBytes, flush: true);
+      if (!mounted) return;
+      await _saveProfile(avatarFile: output);
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal membuka editor foto: $error')),
+        SnackBar(content: Text('Gagal memproses foto: $error')),
       );
     }
   }
@@ -567,4 +557,121 @@ class _EditDisplayNameDialogState extends State<_EditDisplayNameDialog> {
       ),
     ],
   );
+}
+
+
+class _AvatarCropDialog extends StatefulWidget {
+  const _AvatarCropDialog({required this.imageBytes});
+
+  final Uint8List imageBytes;
+
+  @override
+  State<_AvatarCropDialog> createState() => _AvatarCropDialogState();
+}
+
+class _AvatarCropDialogState extends State<_AvatarCropDialog> {
+  final CropController _controller = CropController();
+  bool _cropping = false;
+
+  void _onCropped(CropResult result) {
+    if (!mounted) return;
+    switch (result) {
+      case CropSuccess(:final croppedImage):
+        Navigator.of(context).pop<Uint8List>(croppedImage);
+      case CropFailure(:final cause):
+        setState(() => _cropping = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Crop gagal: $cause')),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: EFBSTheme.surface,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.72,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 8, 12),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Crop Profile Photo',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: _cropping ? null : () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Crop(
+                    image: widget.imageBytes,
+                    controller: _controller,
+                    withCircleUi: true,
+                    interactive: true,
+                    fixCropRect: true,
+                    baseColor: Colors.black,
+                    maskColor: Colors.black.withValues(alpha: 0.65),
+                    onCropped: _onCropped,
+                    progressIndicator: const Center(
+                      child: CircularProgressIndicator(color: EFBSTheme.accent),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+              child: Column(
+                children: [
+                  const Text(
+                    'Pinch to zoom and drag to adjust your photo.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 11),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _cropping
+                          ? null
+                          : () {
+                              setState(() => _cropping = true);
+                              _controller.cropCircle();
+                            },
+                      icon: _cropping
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.check_rounded),
+                      label: Text(_cropping ? 'PROCESSING...' : 'USE THIS PHOTO'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
