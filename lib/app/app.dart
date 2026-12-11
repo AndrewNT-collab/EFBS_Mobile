@@ -96,6 +96,7 @@ class MainNavigation extends StatefulWidget {
     required this.onLogout,
     required this.onThemeChanged,
     this.user,
+    required this.onUserChanged,
   });
 
   final VoidCallback onLogout;
