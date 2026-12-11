@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
 import '../../services/auth_service.dart';
 import '../../app/theme.dart';
 import '../tracker/tracker_screen.dart';
@@ -27,9 +28,86 @@ class _AccountScreenState extends State<AccountScreen> {
   void initState() { super.initState(); _displayName = widget.user?.displayName ?? 'Operator'; }
 
   Future<void> _pickAvatar() async {
-    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1024);
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 95,
+      maxWidth: 2048,
+    );
     if (picked == null || !mounted) return;
-    await _saveProfile(avatarFile: File(picked.path));
+
+    try {
+      final cropped = await ImageCropper().cropImage(
+        sourcePath: picked.path,
+        compressFormat: ImageCompressFormat.jpg,
+        compressQuality: 90,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Crop Profile Photo',
+            toolbarColor: EFBSTheme.surface,
+            toolbarWidgetColor: EFBSTheme.accent,
+            activeControlsWidgetColor: EFBSTheme.accent,
+            backgroundColor: EFBSTheme.background,
+            dimmedLayerColor: Colors.black,
+            cropStyle: CropStyle.circle,
+            lockAspectRatio: false,
+            hideBottomControls: false,
+          ),
+          IOSUiSettings(
+            title: 'Crop Profile Photo',
+            aspectRatioLockEnabled: false,
+            resetAspectRatioEnabled: true,
+            aspectRatioPickerButtonHidden: false,
+          ),
+        ],
+      );
+      if (cropped == null || !mounted) return;
+      await _saveProfile(avatarFile: File(cropped.path));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal membuka editor foto: $error')),
+      );
+    }
+  }
+
+  Future<void> _showAvatarPreview() async {
+    final url = widget.user?.avatarUrl ?? '';
+    if (url.isEmpty) return;
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black87,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(12),
+        child: Stack(
+          alignment: Alignment.topRight,
+          children: [
+            Center(
+              child: InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 5,
+                child: Image.network(
+                  url,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(
+                    Icons.broken_image_outlined,
+                    color: Colors.white70,
+                    size: 64,
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              icon: const Icon(Icons.close_rounded, color: Colors.white),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.black54,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _saveProfile({String? displayName, File? avatarFile}) async {
@@ -364,16 +442,19 @@ class _AccountScreenState extends State<AccountScreen> {
     ]);
   }
 
-  Widget _avatar(double size) => Container(
-    width: size, height: size,
-    decoration: BoxDecoration(shape: BoxShape.circle,
-      color: EFBSTheme.accent.withValues(alpha: .12),
-      border: Border.all(color: EFBSTheme.accent, width: 1.4),
-      image: widget.user?.avatarUrl.isNotEmpty == true
-        ? DecorationImage(image: NetworkImage(widget.user!.avatarUrl), fit: BoxFit.cover)
-        : null),
-    child: widget.user?.avatarUrl.isNotEmpty == true ? null
-      : Icon(Icons.person_rounded, color: EFBSTheme.accent, size: size * .52),
+  Widget _avatar(double size) => GestureDetector(
+    onTap: widget.user?.avatarUrl.isNotEmpty == true ? _showAvatarPreview : null,
+    child: Container(
+      width: size, height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle,
+        color: EFBSTheme.accent.withValues(alpha: .12),
+        border: Border.all(color: EFBSTheme.accent, width: 1.4),
+        image: widget.user?.avatarUrl.isNotEmpty == true
+          ? DecorationImage(image: NetworkImage(widget.user!.avatarUrl), fit: BoxFit.cover)
+          : null),
+      child: widget.user?.avatarUrl.isNotEmpty == true ? null
+        : Icon(Icons.person_rounded, color: EFBSTheme.accent, size: size * .52),
+    ),
   );
 
   Widget _heading(String value) => Text(value,
