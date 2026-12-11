@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../app/theme.dart';\nimport '../../services/auth_service.dart';
+import '../../app/theme.dart';
+import '../../services/auth_service.dart';
 
 /// Data ringkasan area yang diterima dari backend.
 class DashboardArea {
@@ -35,7 +36,9 @@ class DashboardScreen extends StatelessWidget {
   final VoidCallback? onRetry;
   final bool isLoggedIn;
   final VoidCallback? onLoginTap;
-  final ValueChanged<String>? onOpenBlueprint;\n  final EfbsUser? user;\n  final VoidCallback? onProfileTap;
+  final ValueChanged<String>? onOpenBlueprint;
+  final EfbsUser? user;
+  final VoidCallback? onProfileTap;
 
   const DashboardScreen({
     super.key,
@@ -46,7 +49,9 @@ class DashboardScreen extends StatelessWidget {
     this.onRetry,
     this.isLoggedIn = false,
     this.onLoginTap,
-    this.onOpenBlueprint,\n    this.user,\n    this.onProfileTap,
+    this.onOpenBlueprint,
+    this.user,
+    this.onProfileTap,
   });
 
   static Color get _background => EFBSTheme.background;
@@ -260,7 +265,8 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 17),
               Text(
-                isLoggedIn ? 'Welcome back,\nOperator.' : 'Welcome,\nEndfielder.',
+                isLoggedIn ? 'Welcome back,\nOperator.' : 'Welcome,
+Endfielder.',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 28,
