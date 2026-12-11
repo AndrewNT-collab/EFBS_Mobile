@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import '../../app/theme.dart';
@@ -29,12 +30,12 @@ class _MapScreenState extends State<MapScreen> {
     _MapInfo(
       name: 'Wuling',
       subtitle: 'Wuling Exploration Map',
-      areas: ['Main Pac', 'Sub Pac', 'Valley Pass'],
+      areas: ['Main PAC', 'Sub PAC'],
     ),
     _MapInfo(
       name: 'Valley - IV',
       subtitle: 'Valley IV Exploration Map',
-      areas: ['Main Pac', 'Sub Pac', 'Central Valley'],
+      areas: ['Main PAC', 'Sub PAC'],
     ),
   ];
 
@@ -127,7 +128,7 @@ class _MapScreenState extends State<MapScreen> {
                     for (var i = 0; i < markers.length; i++)
                       _AreaMarker(
                         name: markers[i].$3,
-                        number: i + 1,
+                        number: markers[i].$3 == 'Main PAC' ? 1 : i + 1,
                         isMain: markers[i].$3 == 'Main PAC',
                         left: markers[i].$1,
                         top: markers[i].$2,
@@ -177,7 +178,6 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   void _selectArea(_MapInfo map, String area) {
-    Navigator.of(context).pop();
     // The selected production area is handed to the Tracker tab by the app shell.
     widget.onAreaSelected?.call(area);
   }
@@ -350,8 +350,6 @@ class _AreaMarker extends StatelessWidget {
     );
   }
 }
-
-class _MapArtworkPainter}
 
 class _MapArtworkPainter extends CustomPainter {
   const _MapArtworkPainter({required this.darkBlue});
