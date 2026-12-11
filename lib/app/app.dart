@@ -102,14 +102,14 @@ class MainNavigation extends StatefulWidget {
   final VoidCallback onLogout;
   final ValueChanged<ThemeMode> onThemeChanged;
   final EfbsUser? user;
-  final ValueChanged<EfbsUser> onUserChanged;
+  final ValueChanged<EfbsUser> onUserChanged;\n  final VoidCallback onLoginWithDiscord;
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
 class _MainNavigationState extends State<MainNavigation> {
-  int _selectedIndex = 0;
+  int _selectedIndex = 0;\n  bool _openCommandCenter = false;
   List<TrackerBlueprint> _likedBlueprints = [];
   List<TrackerBlueprint> _savedBlueprints = [];
   List<TrackerComment> _commentHistory = [];
@@ -122,12 +122,12 @@ class _MainNavigationState extends State<MainNavigation> {
     });
   }
 
-  void _navigateTo(int index) => setState(() => _selectedIndex = index);\n\n  Future<void> _logoutAndReturnHome() async {\n    widget.onLogout();\n    if (mounted) setState(() => _selectedIndex = 0);\n  }
+  void _navigateTo(int index) => setState(() { _selectedIndex = index; if (index == 4) _openCommandCenter = false; });\n\n  void _openProfile() => setState(() { _selectedIndex = 4; _openCommandCenter = true; });\n\n  Future<void> _logoutAndReturnHome() async {\n    widget.onLogout();\n    if (mounted) setState(() => _selectedIndex = 0);\n  }
 
   @override
   Widget build(BuildContext context) {
     final screens = [
-      DashboardScreen(onNavigate: _navigateTo, isLoggedIn: widget.user != null, user: widget.user, onProfileTap: () => _navigateTo(4), onLoginTap: widget.user == null ? () => _navigateTo(4) : null),
+      DashboardScreen(onNavigate: _navigateTo, isLoggedIn: widget.user != null, user: widget.user, onProfileTap: _openProfile, onLoginTap: widget.user == null ? widget.onLoginWithDiscord : null),
       FactoryDBScreen(),
       MapScreen(),
       TrackerScreen(onCollectionsChanged: _updateCollections),
