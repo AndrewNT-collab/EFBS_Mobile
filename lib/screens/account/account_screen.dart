@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:crop_your_image/crop_your_image.dart';
 import '../../services/auth_service.dart';
@@ -280,6 +281,23 @@ class _AccountScreenState extends State<AccountScreen> {
     ],
   );
 
+  Future<void> _openAdminPanel() async {
+    final uri = Uri.parse('https://endfieldbp.com/admin');
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Admin Panel tidak dapat dibuka.')),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal membuka Admin Panel: $error')),
+      );
+    }
+  }
+
   String get _roleKey {
     final role = (widget.user?.role ?? 'guest').toLowerCase().replaceAll('-', '_');
     if (role.contains('admin') || role.contains('endministrator')) return 'admin';
@@ -356,6 +374,24 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
         ]),
       ),
+      if (_roleKey == 'admin') ...[
+        const SizedBox(height: 22),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: _openAdminPanel,
+            icon: const Icon(Icons.admin_panel_settings_rounded),
+            label: const Text('OPEN ADMIN PANEL'),
+            style: FilledButton.styleFrom(
+              backgroundColor: EFBSTheme.accent,
+              foregroundColor: Colors.black,
+              padding: const EdgeInsets.symmetric(vertical: 15),
+              textStyle: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: .7),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+            ),
+          ),
+        ),
+      ],
       const SizedBox(height: 24),
       _heading('ACCOUNT INFORMATION'),
       const SizedBox(height: 10),
