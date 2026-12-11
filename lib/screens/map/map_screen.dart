@@ -16,6 +16,14 @@ class _MapScreenState extends State<MapScreen> {
 
   String? _selectedMap;
   String? _selectedArea;
+  final TransformationController _mapTransform = TransformationController();
+  String? _transformedMap;
+
+  @override
+  void dispose() {
+    _mapTransform.dispose();
+    super.dispose();
+  }
   final List<_MapInfo> _maps = const [
     _MapInfo(
       name: 'Wuling',
@@ -72,7 +80,10 @@ class _MapScreenState extends State<MapScreen> {
             padding: const EdgeInsets.only(bottom: 16),
             child: _MapCard(
               map: map,
-              onTap: () => setState(() => _selectedMap = map.name),
+              onTap: () => setState(() {
+                _selectedMap = map.name;
+                _transformedMap = null;
+              }),
             ),
           ),
         ),
@@ -81,81 +92,62 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Widget _buildMapDetail(_MapInfo map) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
-        Text(
-          map.subtitle,
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.65)),
-        ),
-        const SizedBox(height: 14),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+    final isWuling = map.name == 'Wuling';
+    final markers = isWuling
+        ? const [(0.49, 0.145, 'Main PAC'), (0.61, 0.70, 'Sub PAC'), (0.56, 0.88, 'Sub PAC')]
+        : const [(0.16, 0.30, 'Sub PAC'), (0.62, 0.18, 'Sub PAC'), (0.31, 0.48, 'Main PAC'), (0.91, 0.51, 'Sub PAC')];
+
+    return LayoutBuilder(
+      builder: (context, viewport) {
+        const zoom = 1.65;
+        final mapWidth = viewport.maxWidth;
+        final mapHeight = viewport.maxHeight;
+        if (_transformedMap != map.name) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || _selectedMap != map.name) return;
+            final main = markers.firstWhere((m) => m.$3 == 'Main PAC');
+            _mapTransform.value = Matrix4.identity()
+              ..translate(
+                mapWidth / 2 - main.$1 * mapWidth * zoom,
+                mapHeight / 2 - main.$2 * mapHeight * zoom,
+              )
+              ..scale(zoom);
+            _transformedMap = map.name;
+          });
+        }
+
+        return ClipRect(
           child: InteractiveViewer(
-            minScale: 1.0,
-            maxScale: 5.0,
+            transformationController: _mapTransform,
+            constrained: true,
+            alignment: Alignment.topLeft,
+            minScale: 0.65,
+            maxScale: 4.5,
             panEnabled: true,
             scaleEnabled: true,
-            boundaryMargin: const EdgeInsets.all(80),
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isWuling = map.name == 'Wuling';
-                  final markers = isWuling
-                      ? const [(0.49, 0.145, 'Main PAC'), (0.61, 0.70, 'Sub PAC'), (0.56, 0.88, 'Sub PAC')]
-                      : const [(0.16, 0.30, 'Sub PAC'), (0.62, 0.18, 'Sub PAC'), (0.31, 0.48, 'Main PAC'), (0.91, 0.51, 'Sub PAC')];
-                  return Stack(fit: StackFit.expand, children: [
-                    CustomPaint(painter: _MapArtworkPainter(darkBlue: EFBSTheme.isDarkBlue)),
-                    for (var i = 0; i < markers.length; i++)
-                      _AreaMarker(
-                        name: markers[i].$3,
-                        number: markers[i].$3 == 'Main PAC' ? 1 : i + 1,
-                        isMain: markers[i].$3 == 'Main PAC',
-                        left: markers[i].$1,
-                        top: markers[i].$2,
-                        mapWidth: constraints.maxWidth,
-                        mapHeight: constraints.maxHeight,
-                        onTap: () => _selectArea(map, markers[i].$3),
-                      ),
-                  ]);
-                },
-              ),
+            boundaryMargin: EdgeInsets.zero,
+            clipBehavior: Clip.hardEdge,
+            child: SizedBox(
+              width: mapWidth,
+              height: mapHeight,
+              child: Stack(fit: StackFit.expand, children: [
+                CustomPaint(painter: _MapArtworkPainter(darkBlue: EFBSTheme.isDarkBlue)),
+                for (var i = 0; i < markers.length; i++)
+                  _AreaMarker(
+                    name: markers[i].$3,
+                    number: markers[i].$3 == 'Main PAC' ? 1 : i + 1,
+                    isMain: markers[i].$3 == 'Main PAC',
+                    left: markers[i].$1,
+                    top: markers[i].$2,
+                    mapWidth: mapWidth,
+                    mapHeight: mapHeight,
+                    onTap: () => _selectArea(map, markers[i].$3),
+                  ),
+              ]),
             ),
           ),
-        ),
-        const SizedBox(height: 18),
-        const Text(
-          'AREAS',
-          style: TextStyle(
-            color: _accent,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.4,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: map.areas
-              .map(
-                (area) => ActionChip(
-                  onPressed: () => _showAreaInfo(map, area),
-                  avatar: const Icon(
-                    Icons.location_on_rounded,
-                    size: 16,
-                    color: _accent,
-                  ),
-                  label: Text(area),
-                  backgroundColor: _surface,
-                  side: BorderSide.none,
-                  labelStyle: const TextStyle(color: Colors.white),
-                ),
-              )
-              .toList(),
-        ),
-      ],
+        );
+      },
     );
   }
 
