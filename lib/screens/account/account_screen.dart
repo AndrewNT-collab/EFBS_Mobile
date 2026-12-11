@@ -10,7 +10,7 @@ import '../tracker/tracker_screen.dart';
 import '../tracker/blueprint_detail_screen.dart';
 
 class AccountScreen extends StatefulWidget {
-  const AccountScreen({super.key, required this.onLogout, required this.onThemeChanged, required this.likedBlueprints, required this.savedBlueprints, required this.commentHistory, this.user, this.onUserChanged});
+  const AccountScreen({super.key, required this.onLogout, required this.onThemeChanged, required this.likedBlueprints, required this.savedBlueprints, required this.commentHistory, this.user, this.onUserChanged, this.initialPage = 'overview'});
   final VoidCallback onLogout;
   final ValueChanged<ThemeMode> onThemeChanged;
   final List<TrackerBlueprint> likedBlueprints;
@@ -18,6 +18,7 @@ class AccountScreen extends StatefulWidget {
   final List<TrackerComment> commentHistory;
   final EfbsUser? user;
   final ValueChanged<EfbsUser>? onUserChanged;
+  final String initialPage;
   @override
   State<AccountScreen> createState() => _AccountScreenState();
 }
@@ -27,7 +28,18 @@ class _AccountScreenState extends State<AccountScreen> {
   bool _savingProfile = false;
 
   @override
-  void initState() { super.initState(); _displayName = widget.user?.displayName ?? 'Operator'; }
+  void initState() { super.initState(); _displayName = widget.user?.displayName ?? 'Operator'; _page = widget.initialPage; }
+
+  @override
+  void didUpdateWidget(covariant AccountScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialPage != widget.initialPage) {
+      setState(() => _page = widget.initialPage);
+    }
+    if (oldWidget.user?.displayName != widget.user?.displayName) {
+      _displayName = widget.user?.displayName ?? 'Operator';
+    }
+  }
 
   Future<void> _pickAvatar() async {
     try {
