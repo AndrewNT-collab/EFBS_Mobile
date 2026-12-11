@@ -4,5 +4,5 @@ class ApiConfig {
   // Cloudflare Quick Tunnel for physical Android device testing.
   // Keep the cloudflared process running while using this URL.
   static const String baseUrl =
-      'https://blessed-hold-mortality-vacation.trycloudflare.com/api';
+      'https://instruction-basic-surplus-curtis.trycloudflare.com/api';
 }
