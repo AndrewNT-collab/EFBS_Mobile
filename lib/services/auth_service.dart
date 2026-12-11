@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'dart:convert';\nimport 'dart:io';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -21,7 +22,8 @@ class EfbsUser {
   final String displayName;
   final String role;
   final String discordUsername;
-  final String avatarUrl;\n  final bool customAvatar;
+  final String avatarUrl;
+  final bool customAvatar;
 
   factory EfbsUser.fromJson(Map<String, dynamic> json) => EfbsUser(
         uid: (json['uid'] ?? '').toString(),
