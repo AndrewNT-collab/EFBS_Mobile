@@ -77,10 +77,6 @@ class DashboardScreen extends StatelessWidget {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     _buildHeader(),
-                    if (user != null) ...[
-                      const SizedBox(height: 16),
-                      _buildProfileCard(),
-                    ],
                     const SizedBox(height: 24),
                     _buildWelcomeCard(context),
                     const SizedBox(height: 28),
@@ -218,6 +214,67 @@ class DashboardScreen extends StatelessWidget {
   }
 
   Widget _buildWelcomeCard(BuildContext context) {
+    if (user != null) {
+      final role = _roleKey(user!.role);
+      final roleLabel = switch (role) {
+        'admin' => 'ENDMINISTRATOR',
+        'guest' => 'GUEST',
+        _ => 'OPERATOR',
+      };
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onProfileTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0xFF242A2E), Color(0xFF171B1E)],
+              ),
+              border: Border.all(color: _accent.withValues(alpha: .24)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                GestureDetector(
+                  onTap: onProfileTap,
+                  child: CircleAvatar(
+                    radius: 39,
+                    backgroundColor: _accent.withValues(alpha: .12),
+                    backgroundImage: user!.avatarUrl.isNotEmpty ? NetworkImage(user!.avatarUrl) : null,
+                    child: user!.avatarUrl.isEmpty ? const Icon(Icons.person, color: _accent, size: 38) : null,
+                  ),
+                ),
+                const SizedBox(width: 15),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('WELCOME,', style: TextStyle(color: _muted,
+                    fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.8)),
+                  const SizedBox(height: 4),
+                  Text(user!.displayName, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 21,
+                      height: 1.1, fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 6),
+                  Text('UID  ${user!.uid.isNotEmpty ? user!.uid : '—'}',
+                    style: const TextStyle(color: _muted, fontSize: 10,
+                      fontWeight: FontWeight.w700, letterSpacing: .6)),
+                ])),
+                const Icon(Icons.chevron_right_rounded, color: _accent, size: 22),
+              ]),
+              const SizedBox(height: 18),
+              Row(children: [
+                _DashboardRoleBadge(role: role, label: roleLabel),
+                const Spacer(),
+                const Text('VIEW PROFILE', style: TextStyle(color: _muted,
+                  fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: 1)),
+              ]),
+            ]),
+          ),
+        ),
+      );
+    }
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -620,6 +677,41 @@ class DashboardScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+String _roleKey(String rawRole) {
+  final role = rawRole.toLowerCase().replaceAll('-', '_');
+  if (role.contains('admin') || role.contains('endministrator')) return 'admin';
+  if (role == 'guest') return 'guest';
+  return 'operator';
+}
+
+class _DashboardRoleBadge extends StatelessWidget {
+  const _DashboardRoleBadge({required this.role, required this.label});
+  final String role;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = role == 'guest' ? const Color(0xFF8998A5) : const Color(0xFFFFD000);
+    final dark = const Color(0xFF15191C);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      decoration: BoxDecoration(
+        color: role == 'admin' ? dark : color.withValues(alpha: .13),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: .8), width: 1.2),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(role == 'guest' ? Icons.chevron_right_rounded : Icons.verified_rounded,
+          color: color, size: 16),
+        const SizedBox(width: 7),
+        Text(label, style: TextStyle(color: color, fontSize: 9,
+          fontWeight: FontWeight.w900, letterSpacing: .8)),
+      ]),
     );
   }
 }
