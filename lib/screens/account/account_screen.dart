@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -539,22 +540,93 @@ class _AccountScreenState extends State<AccountScreen> {
   ]);
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge({required this.label});
+class _RoleEmblem extends StatelessWidget {
+  const _RoleEmblem({required this.role, required this.label, this.compact = false});
+  final String role;
   final String label;
+  final bool compact;
+
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 3),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .035),
-      borderRadius: BorderRadius.circular(12), border: Border.all(color: EFBSTheme.accent.withValues(alpha: .13))),
-    child: Column(children: [
-      const Icon(Icons.verified_rounded, color: EFBSTheme.accent, size: 25),
-      const SizedBox(height: 7),
-      Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 4),
-      const Text('ROLE', style: TextStyle(color: EFBSTheme.secondaryText, fontSize: 7, letterSpacing: .5)),
-    ]),
-  );
+  Widget build(BuildContext context) {
+    final size = compact ? 54.0 : 88.0;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      CustomPaint(size: Size.square(size), painter: _RoleEmblemPainter(role)),
+      if (!compact) ...[
+        const SizedBox(height: 9),
+        Text(label, style: const TextStyle(color: Colors.white, fontSize: 10,
+          fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+        const SizedBox(height: 3),
+        const Text('VERIFIED ROLE', style: TextStyle(
+          color: EFBSTheme.secondaryText, fontSize: 7, letterSpacing: 1.2)),
+      ],
+    ]);
+  }
+}
+
+class _RoleEmblemPainter extends CustomPainter {
+  const _RoleEmblemPainter(this.role);
+  final String role;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final unit = size.shortestSide / 100;
+    final isAdmin = role == 'admin';
+    final isGuest = role == 'guest';
+    final outer = isGuest ? const Color(0xFF64717D) : const Color(0xFFFFD000);
+    final dark = const Color(0xFF15191C);
+    final inner = isGuest ? const Color(0xFF8998A5) : (isAdmin ? dark : const Color(0xFFFFE45C));
+
+    final outline = Paint()..color = dark..style = PaintingStyle.fill;
+    final fill = Paint()..color = outer..style = PaintingStyle.fill;
+    final innerFill = Paint()..color = inner..style = PaintingStyle.fill;
+
+    Path gear(double radius, double valley, int teeth) {
+      final path = Path();
+      for (var i = 0; i < teeth * 2; i++) {
+        final angle = -math.pi / 2 + i * math.pi / teeth;
+        final r = i.isEven ? radius : valley;
+        final point = center + Offset(math.cos(angle) * r * unit, math.sin(angle) * r * unit);
+        if (i == 0) { path.moveTo(point.dx, point.dy); } else { path.lineTo(point.dx, point.dy); }
+      }
+      return path..close();
+    }
+
+    canvas.drawPath(gear(49, 42, 12), outline);
+    canvas.drawPath(gear(46, 39, 12), fill);
+    canvas.drawCircle(center, 34 * unit, innerFill);
+    final ring = Paint()..color = isAdmin ? outer : dark
+      ..style = PaintingStyle.stroke..strokeWidth = 1.8 * unit;
+    canvas.drawCircle(center, 34 * unit, ring);
+
+    if (isGuest) {
+      final p = Path()
+        ..moveTo(center.dx - 7 * unit, center.dy - 15 * unit)
+        ..lineTo(center.dx + 8 * unit, center.dy)
+        ..lineTo(center.dx - 7 * unit, center.dy + 15 * unit);
+      canvas.drawPath(p, Paint()..color = Colors.white..style = PaintingStyle.stroke
+        ..strokeWidth = 7 * unit..strokeCap = StrokeCap.square..strokeJoin = StrokeJoin.miter);
+    } else {
+      if (isAdmin) {
+        final crown = Path()
+          ..moveTo(center.dx - 17 * unit, center.dy - 12 * unit)
+          ..lineTo(center.dx, center.dy - 27 * unit)
+          ..lineTo(center.dx + 17 * unit, center.dy - 12 * unit);
+        canvas.drawPath(crown, Paint()..color = outer..style = PaintingStyle.stroke
+          ..strokeWidth = 5 * unit..strokeJoin = StrokeJoin.miter);
+      }
+      final check = Path()
+        ..moveTo(center.dx - 24 * unit, center.dy + 1 * unit)
+        ..lineTo(center.dx - 7 * unit, center.dy + 18 * unit)
+        ..lineTo(center.dx + 26 * unit, center.dy - 18 * unit);
+      canvas.drawPath(check, Paint()..color = isAdmin ? outer : dark
+        ..style = PaintingStyle.stroke..strokeWidth = 9 * unit
+        ..strokeCap = StrokeCap.square..strokeJoin = StrokeJoin.miter);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RoleEmblemPainter oldDelegate) => oldDelegate.role != role;
 }
 
 
