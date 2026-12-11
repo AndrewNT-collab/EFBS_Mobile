@@ -197,7 +197,7 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   Widget build(BuildContext context) {
     final title = switch (_page) {
-      'overview' => 'Profile', 'operator' => 'Operator Profile',
+      'overview' => 'Profile', 'operator' => 'Command Center',
       'saved' => 'Saved Blueprints', 'liked' => 'Liked Blueprints',
       _ => 'Comment History',
     };
@@ -595,7 +595,7 @@ class _RoleEmblemPainter extends CustomPainter {
     canvas.drawPath(gear(49, 42, 12), outline);
     canvas.drawPath(gear(46, 39, 12), fill);
     canvas.drawCircle(center, 34 * unit, innerFill);
-    final ring = Paint()..color = isAdmin ? outer : dark
+    final ring = Paint()..color = (isAdmin ? outer : dark)
       ..style = PaintingStyle.stroke..strokeWidth = 1.8 * unit;
     canvas.drawCircle(center, 34 * unit, ring);
 
@@ -619,7 +619,7 @@ class _RoleEmblemPainter extends CustomPainter {
         ..moveTo(center.dx - 24 * unit, center.dy + 1 * unit)
         ..lineTo(center.dx - 7 * unit, center.dy + 18 * unit)
         ..lineTo(center.dx + 26 * unit, center.dy - 18 * unit);
-      canvas.drawPath(check, Paint()..color = isAdmin ? outer : dark
+      canvas.drawPath(check, Paint()..color = (isAdmin ? outer : dark)
         ..style = PaintingStyle.stroke..strokeWidth = 9 * unit
         ..strokeCap = StrokeCap.square..strokeJoin = StrokeJoin.miter);
     }
