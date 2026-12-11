@@ -269,8 +269,7 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 17),
               Text(
-                isLoggedIn ? 'Welcome back,\nOperator.' : 'Welcome,
-Endfielder.',
+                isLoggedIn ? 'Welcome back,\nOperator.' : 'Welcome,\nEndfielder.',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 28,
