@@ -114,6 +114,7 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
   bool _openCommandCenter = false;
+  String? _trackerArea;
   List<TrackerBlueprint> _likedBlueprints = [];
   List<TrackerBlueprint> _savedBlueprints = [];
   List<TrackerComment> _commentHistory = [];
@@ -140,8 +141,16 @@ class _MainNavigationState extends State<MainNavigation> {
     final screens = [
       DashboardScreen(onNavigate: _navigateTo, isLoggedIn: widget.user != null, user: widget.user, onProfileTap: _openProfile, onLoginTap: widget.user == null ? widget.onLoginWithDiscord : null),
       FactoryDBScreen(),
-      MapScreen(),
-      TrackerScreen(onCollectionsChanged: _updateCollections),
+      MapScreen(onAreaSelected: (area) => setState(() {
+        _trackerArea = area;
+        _selectedIndex = 3;
+      })),
+      TrackerScreen(
+        key: ValueKey(_trackerArea),
+        initialArea: _trackerArea,
+        onAreaFilterApplied: (_) {},
+        onCollectionsChanged: _updateCollections,
+      ),
       AccountScreen(
         onLogout: _logoutAndReturnHome,
         onThemeChanged: widget.onThemeChanged,
