@@ -52,7 +52,7 @@ class _AppFlowState extends State<AppFlow> {
   bool _enteredApp = false;
   EfbsUser? _user;
 
-  void _finishSplash() => setState(() => _showSplash = false);
+  void _finishSplash() async {\n    final user = await EfbsAuthService.instance.restoreSession();\n    if (!mounted) return;\n    setState(() { _user = user; _enteredApp = user != null; _showSplash = false; });\n  }
   void _continueAsGuest() => setState(() { _enteredApp = true; _user = null; });
 
   Future<void> _loginWithDiscord() async {
@@ -80,7 +80,7 @@ class _AppFlowState extends State<AppFlow> {
     return MainNavigation(
       onLogout: _logout,
       onThemeChanged: widget.onThemeChanged,
-      user: _user,
+      user: _user,\n      onUserChanged: (user) => setState(() => _user = user),
     );
   }
 }
@@ -95,7 +95,7 @@ class MainNavigation extends StatefulWidget {
 
   final VoidCallback onLogout;
   final ValueChanged<ThemeMode> onThemeChanged;
-  final EfbsUser? user;
+  final EfbsUser? user;\n  final ValueChanged<EfbsUser> onUserChanged;
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
@@ -120,7 +120,7 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-      DashboardScreen(onNavigate: _navigateTo, isLoggedIn: widget.user != null),
+      DashboardScreen(onNavigate: _navigateTo, isLoggedIn: widget.user != null, user: widget.user, onProfileTap: () => _navigateTo(4)),
       FactoryDBScreen(),
       MapScreen(),
       TrackerScreen(onCollectionsChanged: _updateCollections),
@@ -129,7 +129,7 @@ class _MainNavigationState extends State<MainNavigation> {
         onThemeChanged: widget.onThemeChanged,
         likedBlueprints: _likedBlueprints,
         savedBlueprints: _savedBlueprints,
-        commentHistory: _commentHistory,
+        commentHistory: _commentHistory,\n        user: widget.user,\n        onUserChanged: widget.onUserChanged,
       ),
     ];
 
