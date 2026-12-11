@@ -16,6 +16,7 @@ class EfbsUser {
     required this.role,
     this.discordUsername = '',
     this.avatarUrl = '',
+    this.customAvatar = false,
   });
 
   final String uid;
@@ -33,6 +34,7 @@ class EfbsUser {
         discordUsername: (json['discord_username'] ?? '').toString(),
         avatarUrl:
             (json['avatar_url'] ?? json['discord_avatar'] ?? '').toString(),
+        customAvatar: json['custom_avatar'] == true || json['custom_avatar'] == 1,
       );
 }
 
