@@ -210,7 +210,7 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   Widget build(BuildContext context) {
     final title = switch (_page) {
-      'overview' => 'Profile', 'operator' => 'Command Center',
+      'overview' => 'Profile', 'operator' => 'Profile',
       'saved' => 'Saved Blueprints', 'liked' => 'Liked Blueprints',
       _ => 'Comment History',
     };
