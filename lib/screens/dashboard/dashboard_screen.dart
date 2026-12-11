@@ -77,6 +77,10 @@ class DashboardScreen extends StatelessWidget {
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     _buildHeader(),
+                    if (user != null) ...[
+                      const SizedBox(height: 16),
+                      _buildProfileCard(),
+                    ],
                     const SizedBox(height: 24),
                     _buildWelcomeCard(context),
                     const SizedBox(height: 28),
