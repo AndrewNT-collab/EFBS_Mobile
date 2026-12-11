@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
+import 'dart:convert';\nimport 'dart:io';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -21,7 +21,7 @@ class EfbsUser {
   final String displayName;
   final String role;
   final String discordUsername;
-  final String avatarUrl;
+  final String avatarUrl;\n  final bool customAvatar;
 
   factory EfbsUser.fromJson(Map<String, dynamic> json) => EfbsUser(
         uid: (json['uid'] ?? '').toString(),
@@ -172,6 +172,38 @@ class EfbsAuthService {
       throw const FormatException('Profil tidak valid.');
     }
     return EfbsUser.fromJson(user);
+  }
+
+  Future<EfbsUser> updateProfile({String? displayName, File? avatarFile}) async {
+    final token = await _storage.read(key: _tokenKey);
+    if (token == null || token.isEmpty) {
+      throw Exception('Silakan login kembali untuk mengubah profil.');
+    }
+
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('${ApiConfig.baseUrl}/me'),
+    )
+      ..headers['Accept'] = 'application/json'
+      ..headers['Authorization'] = 'Bearer $token'
+      ..headers['X-HTTP-Method-Override'] = 'PUT';
+
+    if (displayName != null) request.fields['display_name'] = displayName;
+    if (avatarFile != null) {
+      request.files.add(await http.MultipartFile.fromPath('avatar', avatarFile.path));
+    }
+
+    final streamed = await request.send().timeout(const Duration(seconds: 45));
+    final response = await http.Response.fromStream(streamed);
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final message = decoded is Map ? (decoded['message'] ?? 'Gagal memperbarui profil.').toString() : 'Gagal memperbarui profil.';
+      throw Exception(message);
+    }
+
+    final raw = decoded is Map ? (decoded['user'] ?? decoded['data']?['user']) : null;
+    if (raw is! Map) throw const FormatException('Respons profil tidak valid.');
+    return EfbsUser.fromJson(Map<String, dynamic>.from(raw));
   }
 
   Future<void> signOut() async {
