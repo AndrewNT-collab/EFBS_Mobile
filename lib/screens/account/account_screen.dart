@@ -247,7 +247,7 @@ class _AccountScreenState extends State<AccountScreen> {
               _avatar(58),
               const SizedBox(width: 14),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('OPERATOR PROFILE', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: .7)),
+                const Text('PROFILE', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: .7)),
                 const SizedBox(height: 5),
                 Row(children: [
                   Flexible(child: Text(_displayName, overflow: TextOverflow.ellipsis, style: const TextStyle(color: EFBSTheme.secondaryText, fontSize: 11))),
