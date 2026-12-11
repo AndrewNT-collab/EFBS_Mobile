@@ -576,12 +576,12 @@ class _AvatarCropDialogState extends State<_AvatarCropDialog> {
   void _onCropped(CropResult result) {
     if (!mounted) return;
     switch (result) {
-      case CropSuccess(:final croppedImage):
+      case CropResult.success(:final croppedImage):
         Navigator.of(context).pop<Uint8List>(croppedImage);
-      case CropFailure(:final cause):
+      case CropResult.error(:final error):
         setState(() => _cropping = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Crop gagal: $cause')),
+          SnackBar(content: Text('Crop gagal: $error')),
         );
     }
   }
