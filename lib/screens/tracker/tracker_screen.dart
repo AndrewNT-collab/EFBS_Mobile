@@ -808,7 +808,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       onPressed: () => setState(() {
-                        if (!_savedBlueprints.add(blueprint.id)) _savedBlueprints.remove(blueprint.id);
+                        if (!_savedBlueprints.add(blueprint.id)) {
+                          _savedBlueprints.remove(blueprint.id);
+                        }
                         _notifyCollections();
                       }),
                       tooltip: _savedBlueprints.contains(blueprint.id) ? 'Remove saved blueprint' : 'Save blueprint',
