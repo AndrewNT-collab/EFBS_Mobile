@@ -20,6 +20,7 @@ class TrackerBlueprint {
     required this.id,
     required this.outputName,
     required this.area,
+    this.region = 'Wuling',
     required this.machine,
     required this.craftTime,
     required this.materials,
@@ -32,6 +33,7 @@ class TrackerBlueprint {
   final String id;
   final String outputName;
   final String area;
+  final String region;
   final String machine;
   final String craftTime;
   final List<String> materials;
@@ -46,9 +48,10 @@ class TrackerBlueprint {
 }
 
 class TrackerScreen extends StatefulWidget {
-  const TrackerScreen({super.key, required this.onCollectionsChanged, this.initialArea, this.onAreaFilterApplied});
+  const TrackerScreen({super.key, required this.onCollectionsChanged, this.initialArea, this.initialRegion, this.onAreaFilterApplied});
   final void Function(List<TrackerBlueprint> liked, List<TrackerBlueprint> saved, List<TrackerComment> comments) onCollectionsChanged;
   final String? initialArea;
+  final String? initialRegion;
   final ValueChanged<String>? onAreaFilterApplied;
 
   @override
@@ -64,18 +67,24 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
   final TextEditingController _searchController = TextEditingController();
   String _selectedArea = 'All Areas';
+  String _selectedRegion = 'All Maps';
 
   @override
   void initState() {
     super.initState();
     _selectedArea = widget.initialArea ?? 'All Areas';
+    _selectedRegion = widget.initialRegion ?? 'All Maps';
   }
 
   @override
   void didUpdateWidget(covariant TrackerScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialArea != null && widget.initialArea != oldWidget.initialArea) {
-      setState(() => _selectedArea = widget.initialArea!);
+    if (widget.initialArea != oldWidget.initialArea ||
+        widget.initialRegion != oldWidget.initialRegion) {
+      setState(() {
+        _selectedArea = widget.initialArea ?? 'All Areas';
+        _selectedRegion = widget.initialRegion ?? 'All Maps';
+      });
     }
   }
   String _sortBy = 'Default';
@@ -125,11 +134,12 @@ class _TrackerScreenState extends State<TrackerScreen> {
     ),
   ];
 
-  static const List<String> _areas = [
+  List<String> get _areas => [
     'All Areas',
     'Main PAC',
     'Sub PAC',
-    'Valley Pass',
+    if (_selectedRegion == 'Wuling' || _selectedRegion == 'All Maps') 'Valley Pass',
+    if (_selectedRegion == 'Valley - IV' || _selectedRegion == 'All Maps') 'Central Valley',
   ];
 
   @override
@@ -149,7 +159,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
           query.isEmpty || blueprint.outputName.toLowerCase().contains(query);
       final matchesArea =
           _selectedArea == 'All Areas' || blueprint.area == _selectedArea;
-      return matchesName && matchesArea;
+      final matchesRegion =
+          _selectedRegion == 'All Maps' || blueprint.region == _selectedRegion;
+      return matchesName && matchesArea && matchesRegion;
     }).toList();
 
     if (_sortBy == 'Output A–Z') {
@@ -189,6 +201,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
     setState(() {
       _searchController.clear();
       _selectedArea = 'All Areas';
+      _selectedRegion = 'All Maps';
       _sortBy = 'Default';
     });
   }
@@ -218,6 +231,10 @@ class _TrackerScreenState extends State<TrackerScreen> {
                   const SizedBox(height: 20),
                   _buildSearch(),
                   const SizedBox(height: 18),
+                  _buildSectionHeader('FILTER BY MAP', 'Choose a map region'),
+                  const SizedBox(height: 10),
+                  _buildMapFilters(),
+                  const SizedBox(height: 14),
                   _buildSectionHeader('FILTER BY AREA', 'Choose a production area'),
                   const SizedBox(height: 10),
                   _buildAreaFilters(),
@@ -486,6 +503,33 @@ class _TrackerScreenState extends State<TrackerScreen> {
     );
   }
 
+  Widget _buildMapFilters() {
+    const maps = ['All Maps', 'Wuling', 'Valley - IV'];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: maps.map((map) {
+        final selected = _selectedRegion == map;
+        return ChoiceChip(
+          label: Text(map),
+          selected: selected,
+          onSelected: (_) => setState(() {
+            _selectedRegion = map;
+            if (!_areas.contains(_selectedArea)) _selectedArea = 'All Areas';
+          }),
+          showCheckmark: false,
+          selectedColor: _accent,
+          backgroundColor: _surface,
+          labelStyle: TextStyle(
+            color: selected ? _background : _muted,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   Widget _buildAreaFilters() {
     return SizedBox(
       height: 35,
@@ -525,6 +569,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
     final active = <String>[
       if (_searchController.text.trim().isNotEmpty)
         'Name: ${_searchController.text.trim()}',
+      if (_selectedRegion != 'All Maps') 'Map: $_selectedRegion',
       if (_selectedArea != 'All Areas') 'Area: $_selectedArea',
       if (_sortBy != 'Default') 'Sort: $_sortBy',
     ];
