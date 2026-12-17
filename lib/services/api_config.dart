@@ -1,6 +1,7 @@
 class ApiConfig {
   ApiConfig._();
 
-  // Android Emulator reaches the Windows host through 10.0.2.2.
-  static const String baseUrl = 'https://10.0.2.2/api';
+  // Development Cloudflare Quick Tunnel. Update this when the tunnel URL changes.
+  static const String baseUrl =
+      'https://leeds-infections-forget-walls.trycloudflare.com/api';
 }
