@@ -186,7 +186,9 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
               decoration: _decoration('Select production area'),
               items: _availableAreas.map((area) => DropdownMenuItem(value: area, child: Text(area))).toList(),
               onChanged: (value) {
-                if (value != null) setState(() => _selectedArea = value);
+                if (value != null) {
+                  setState(() => _selectedArea = value);
+                }
               },
             ),
             const SizedBox(height: 18),
