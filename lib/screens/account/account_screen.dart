@@ -93,7 +93,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 child: Image.network(
                   url,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(
+                  errorBuilder: (_, _, _) => const Icon(
                     Icons.broken_image_outlined,
                     color: Colors.white70,
                     size: 64,
@@ -204,7 +204,9 @@ class _AccountScreenState extends State<AccountScreen> {
         ],
       ),
     );
-    if (ok == true && mounted) widget.onLogout();
+    if (ok == true && mounted) {
+      widget.onLogout();
+    }
   }
 
   @override
