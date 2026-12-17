@@ -114,7 +114,7 @@ class _MapScreenState extends State<MapScreen> {
                             top: 0.20 + i * 0.22,
                             mapWidth: constraints.maxWidth,
                             mapHeight: constraints.maxHeight,
-                            onTap: () => _showAreaInfo(map, map.areas[i]),
+                            onTap: () => widget.onAreaSelected(map.name, map.areas[i]),
                           ),
                       ],
                     ),
@@ -141,7 +141,7 @@ class _MapScreenState extends State<MapScreen> {
           children: map.areas
               .map(
                 (area) => ActionChip(
-                  onPressed: () => _showAreaInfo(map, area),
+                  onPressed: () => widget.onAreaSelected(map.name, area),
                   avatar: const Icon(
                     Icons.location_on_rounded,
                     size: 16,
