@@ -40,7 +40,11 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
   final _codeController = TextEditingController();
   final _picker = ImagePicker();
 
+  String _selectedRegion = 'Wuling';
   String _selectedArea = 'Main PAC';
+  List<String> get _availableAreas => _selectedRegion == 'Valley - IV'
+      ? ['Main PAC', 'Sub PAC', 'Central Valley']
+      : ['Main PAC', 'Sub PAC', 'Valley Pass'];
   // A single ordered list preserves the original order of remote and local images.
   final List<_ScreenshotEntry> _screenshots = [];
   bool _isSubmitting = false;
@@ -53,7 +57,9 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       _nameController.text = blueprint.outputName;
       _descriptionController.text = blueprint.description;
       _codeController.text = blueprint.blueprintCode ?? '';
+      _selectedRegion = blueprint.region;
       _selectedArea = blueprint.area;
+      if (!_availableAreas.contains(_selectedArea)) _selectedArea = 'Main PAC';
       _screenshots.addAll(blueprint.screenshots.map((path) {
         final isRemote = path.startsWith('http://') || path.startsWith('https://');
         return isRemote
@@ -107,6 +113,7 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
       id: widget.blueprint?.id ?? 'local-${DateTime.now().microsecondsSinceEpoch}',
       outputName: _nameController.text.trim(),
       area: _selectedArea,
+      region: _selectedRegion,
       // Production fields are not editable in this form yet.
       // Preserve existing values instead of wiping them during an edit.
       machine: widget.blueprint?.machine ?? 'Not specified',
@@ -148,18 +155,36 @@ class _BlueprintUploadScreenState extends State<BlueprintUploadScreen> {
                   : null,
             ),
             const SizedBox(height: 18),
+            _label('MAP / REGION', required: true),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('blueprint-map'),
+              initialValue: _selectedRegion,
+              dropdownColor: _surface,
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+              decoration: _decoration('Select map'),
+              items: const [
+                DropdownMenuItem(value: 'Wuling', child: Text('Wuling')),
+                DropdownMenuItem(value: 'Valley - IV', child: Text('Valley - IV')),
+              ],
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() {
+                  _selectedRegion = value;
+                  if (!_availableAreas.contains(_selectedArea)) _selectedArea = 'Main PAC';
+                });
+              },
+            ),
+            const SizedBox(height: 18),
             _label('PRODUCTION AREA', required: true),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
+              key: ValueKey(_selectedRegion),
               initialValue: _selectedArea,
               dropdownColor: _surface,
               style: const TextStyle(color: Colors.white, fontSize: 12),
               decoration: _decoration('Select production area'),
-              items: const [
-                DropdownMenuItem(value: 'Main PAC', child: Text('Main PAC')),
-                DropdownMenuItem(value: 'Sub PAC', child: Text('Sub PAC')),
-                DropdownMenuItem(value: 'Valley Pass', child: Text('Valley Pass')),
-              ],
+              items: _availableAreas.map((area) => DropdownMenuItem(value: area, child: Text(area))).toList(),
               onChanged: (value) {
                 if (value != null) setState(() => _selectedArea = value);
               },
