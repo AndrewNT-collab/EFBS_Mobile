@@ -122,11 +122,13 @@ class _MapScreenState extends State<MapScreen> {
             if (!mounted || _selectedMap != map.name) return;
             final main = markers.firstWhere((marker) => marker.$3 == 'Main PAC');
             _mapTransform.value = Matrix4.identity()
-              ..translate(
+              ..translateByDouble(
                 viewport.maxWidth / 2 - main.$1 * mapSize * zoom,
                 viewportHeight / 2 - main.$2 * mapSize * zoom,
+                0,
+                1,
               )
-              ..scale(zoom);
+              ..scaleByDouble(zoom, zoom, 1, 1);
             _transformedMap = map.name;
           });
         }
