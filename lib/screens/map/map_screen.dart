@@ -3,7 +3,7 @@ import '../../app/theme.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key, this.onAreaSelected});
-  final ValueChanged<String>? onAreaSelected;
+  final void Function(String region, String area)? onAreaSelected;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -169,7 +169,7 @@ class _MapScreenState extends State<MapScreen> {
                       left: markers[i].$1,
                       top: markers[i].$2,
                       mapSize: mapSize,
-                      onTap: () => widget.onAreaSelected?.call(markers[i].$3),
+                      onTap: () => widget.onAreaSelected?.call(map.name, markers[i].$3),
                     ),
                 ],
               ),
