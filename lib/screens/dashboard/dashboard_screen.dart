@@ -147,41 +147,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileCard() {
-    final profile = user!;
-    return Material(
-      color: _surface,
-      borderRadius: BorderRadius.circular(15),
-      child: InkWell(
-        onTap: onProfileTap,
-        borderRadius: BorderRadius.circular(15),
-        child: Container(
-          padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: _accent.withValues(alpha: .22)),
-          ),
-          child: Row(children: [
-            CircleAvatar(
-              radius: 25,
-              backgroundColor: _accent.withValues(alpha: .12),
-              backgroundImage: profile.avatarUrl.isNotEmpty ? NetworkImage(profile.avatarUrl) : null,
-              child: profile.avatarUrl.isEmpty ? const Icon(Icons.person, color: _accent) : null,
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(profile.displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
-              const SizedBox(height: 3),
-              Text('@${profile.discordUsername}', style: const TextStyle(color: _muted, fontSize: 10)),
-            ])),
-            const Icon(Icons.chevron_right_rounded, color: _accent),
-          ]),
-        ),
-      ),
-    );
-  }
-
   Widget _accountStatusChip() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
