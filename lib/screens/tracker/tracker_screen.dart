@@ -27,6 +27,7 @@ class TrackerBlueprint {
     this.blueprintCode,
     this.screenshotUrl,
     this.screenshotUrls = const [],
+    this.region = 'Wuling',
   });
 
   final String id;
@@ -39,6 +40,7 @@ class TrackerBlueprint {
   final String? blueprintCode;
   final String? screenshotUrl;
   final List<String> screenshotUrls;
+  final String region;
 
   List<String> get screenshots => screenshotUrls.isNotEmpty
       ? screenshotUrls
@@ -46,8 +48,15 @@ class TrackerBlueprint {
 }
 
 class TrackerScreen extends StatefulWidget {
-  const TrackerScreen({super.key, required this.onCollectionsChanged});
+  const TrackerScreen({
+    super.key,
+    required this.onCollectionsChanged,
+    this.initialRegion,
+    this.initialArea,
+  });
   final void Function(List<TrackerBlueprint> liked, List<TrackerBlueprint> saved, List<TrackerComment> comments) onCollectionsChanged;
+  final String? initialRegion;
+  final String? initialArea;
 
   @override
   State<TrackerScreen> createState() => _TrackerScreenState();
@@ -62,6 +71,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
   final TextEditingController _searchController = TextEditingController();
   String _selectedArea = 'All Areas';
+  String? _selectedRegion;
   String _sortBy = 'Default';
   int _selectedTab = 0;
   final List<TrackerBlueprint> _userBlueprints = [];
@@ -114,7 +124,20 @@ class _TrackerScreenState extends State<TrackerScreen> {
     'Main PAC',
     'Sub PAC',
     'Valley Pass',
+    'Central Valley',
   ];
+
+  @override
+  void didUpdateWidget(covariant TrackerScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialRegion != widget.initialRegion ||
+        oldWidget.initialArea != widget.initialArea) {
+      setState(() {
+        _selectedRegion = widget.initialRegion;
+        _selectedArea = widget.initialArea ?? 'All Areas';
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -133,7 +156,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
           query.isEmpty || blueprint.outputName.toLowerCase().contains(query);
       final matchesArea =
           _selectedArea == 'All Areas' || blueprint.area == _selectedArea;
-      return matchesName && matchesArea;
+      final matchesRegion =
+          _selectedRegion == null || blueprint.region == _selectedRegion;
+      return matchesName && matchesArea && matchesRegion;
     }).toList();
 
     if (_sortBy == 'Output A–Z') {
@@ -173,6 +198,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
     setState(() {
       _searchController.clear();
       _selectedArea = 'All Areas';
+      _selectedRegion = null;
       _sortBy = 'Default';
     });
   }
@@ -509,6 +535,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
     final active = <String>[
       if (_searchController.text.trim().isNotEmpty)
         'Name: ${_searchController.text.trim()}',
+      if (_selectedRegion != null) 'Map: $_selectedRegion',
       if (_selectedArea != 'All Areas') 'Area: $_selectedArea',
       if (_sortBy != 'Default') 'Sort: $_sortBy',
     ];

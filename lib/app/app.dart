@@ -191,6 +191,8 @@ class _MainNavigationState extends State<MainNavigation> {
   List<TrackerBlueprint> _likedBlueprints = [];
   List<TrackerBlueprint> _savedBlueprints = [];
   List<TrackerComment> _commentHistory = [];
+  String? _trackerRegionFilter;
+  String? _trackerAreaFilter;
 
   void _updateCollections(
     List<TrackerBlueprint> liked,
@@ -206,13 +208,25 @@ class _MainNavigationState extends State<MainNavigation> {
 
   void _navigateTo(int index) => setState(() => _selectedIndex = index);
 
+  void _openTrackerFilter(String region, String area) {
+    setState(() {
+      _trackerRegionFilter = region;
+      _trackerAreaFilter = area;
+      _selectedIndex = 3;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final screens = [
       DashboardScreen(onNavigate: _navigateTo),
       FactoryDBScreen(),
-      MapScreen(),
-      TrackerScreen(onCollectionsChanged: _updateCollections),
+      MapScreen(onAreaSelected: _openTrackerFilter),
+      TrackerScreen(
+        onCollectionsChanged: _updateCollections,
+        initialRegion: _trackerRegionFilter,
+        initialArea: _trackerAreaFilter,
+      ),
       AccountScreen(
         onLogout: widget.onLogout,
         onThemeChanged: widget.onThemeChanged,

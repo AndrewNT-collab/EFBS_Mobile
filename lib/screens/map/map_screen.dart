@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key});
+  const MapScreen({super.key, required this.onAreaSelected});
+
+  final void Function(String region, String area) onAreaSelected;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -19,12 +21,12 @@ class _MapScreenState extends State<MapScreen> {
     _MapInfo(
       name: 'Wuling',
       subtitle: 'Wuling Exploration Map',
-      areas: ['Main Pac', 'Sub Pac', 'Valley Pass'],
+      areas: ['Main PAC', 'Sub PAC', 'Valley Pass'],
     ),
     _MapInfo(
-      name: 'Valley - IV',
+      name: 'Valley-IV',
       subtitle: 'Valley IV Exploration Map',
-      areas: ['Main Pac', 'Sub Pac', 'Central Valley'],
+      areas: ['Main PAC', 'Sub PAC', 'Central Valley'],
     ),
   ];
 
@@ -183,8 +185,24 @@ class _MapScreenState extends State<MapScreen> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Blueprint filtering will be connected when the Tracker screen is integrated.',
+              'Open Tracker with this region and area already selected.',
               style: TextStyle(color: Colors.white70, height: 1.45),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  widget.onAreaSelected(map.name, area);
+                },
+                icon: const Icon(Icons.filter_alt_rounded),
+                label: const Text('VIEW BLUEPRINTS IN TRACKER'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _accent,
+                  foregroundColor: _background,
+                ),
+              ),
             ),
           ],
         ),
