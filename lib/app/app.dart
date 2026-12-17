@@ -79,8 +79,15 @@ class _AppFlowState extends State<AppFlow> {
 
   @override
   Widget build(BuildContext context) {
-    if (_showSplash) return SplashScreen(onFinished: _finishSplash);
-    if (!_enteredApp) return LoginScreen(onContinueAsGuest: _continueAsGuest, onDiscordLogin: _loginWithDiscord);
+    if (_showSplash) {
+      return SplashScreen(onFinished: _finishSplash);
+    }
+    if (!_enteredApp) {
+      return LoginScreen(
+        onContinueAsGuest: _continueAsGuest,
+        onDiscordLogin: _loginWithDiscord,
+      );
+    }
     return MainNavigation(
       onLogout: _logout,
       onThemeChanged: widget.onThemeChanged,
