@@ -36,6 +36,65 @@ class ApiService {
         .toList(growable: false);
   }
 
+
+  static Future<List<FactoryMap>> fetchMaps() async {
+    final uri = Uri.parse('${ApiConfig.baseUrl}/maps');
+    final response = await http
+        .get(uri, headers: const {'Accept': 'application/json'})
+        .timeout(const Duration(seconds: 20));
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('Server returned HTTP ${response.statusCode}');
+    }
+
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    final List<dynamic> rows;
+    if (decoded is List<dynamic>) {
+      rows = decoded;
+    } else if (decoded is Map<String, dynamic> &&
+        decoded['data'] is List<dynamic>) {
+      rows = decoded['data'] as List<dynamic>;
+    } else {
+      throw const FormatException('Unexpected maps API response format.');
+    }
+
+    return rows
+        .whereType<Map<String, dynamic>>()
+        .map((json) {
+          final rawImageUrl = _string(json['image_url']);
+          return FactoryMap(
+            id: json['id'] is int ? json['id'] as int : int.tryParse(_string(json['id'])) ?? 0,
+            name: _string(json['name']),
+            region: _string(json['region']),
+            description: _string(json['description']),
+            imageUrl: rawImageUrl.isEmpty ? null : _resolveImageUrl(rawImageUrl),
+            sortOrder: json['sort_order'] is int
+                ? json['sort_order'] as int
+                : int.tryParse(_string(json['sort_order'])) ?? 0,
+          );
+        })
+        .where((map) => map.name.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  static String _resolveImageUrl(String value) {
+    final uri = Uri.parse(value);
+    if (!uri.hasScheme) {
+      return Uri.parse(ApiConfig.baseUrl).resolve(value).toString();
+    }
+
+    // Older API responses may still contain the local Docker hostname.
+    if (uri.host == 'endfieldbp.test') {
+      final apiOrigin = Uri.parse(ApiConfig.baseUrl);
+      return apiOrigin.replace(
+        path: uri.path,
+        query: uri.hasQuery ? uri.query : null,
+        fragment: uri.hasFragment ? uri.fragment : null,
+      ).toString();
+    }
+    return uri.toString();
+  }
+
   static FactoryItem _itemFromJson(Map<String, dynamic> json) {
     final internalCategory = _string(json['category']);
     final externalCategory = _string(json['external_category']);
@@ -89,4 +148,23 @@ class ApiService {
             .join(' ');
     }
   }
+}
+
+
+class FactoryMap {
+  const FactoryMap({
+    required this.id,
+    required this.name,
+    required this.region,
+    required this.description,
+    required this.imageUrl,
+    required this.sortOrder,
+  });
+
+  final int id;
+  final String name;
+  final String region;
+  final String description;
+  final String? imageUrl;
+  final int sortOrder;
 }
