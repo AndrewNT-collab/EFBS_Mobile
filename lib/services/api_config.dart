@@ -1,8 +1,7 @@
 class ApiConfig {
   ApiConfig._();
 
-  // Cloudflare Quick Tunnel for physical Android device testing.
-  // Keep the cloudflared process running while using this URL.
-  static const String baseUrl =
-      'https://leeds-infections-forget-walls.trycloudflare.com/api';
+  // Local Laravel backend. The phone and development PC must share the same Wi-Fi.
+  // Change this to the public HTTPS API URL when deploying the backend.
+  static const String baseUrl = 'http://192.168.0.136/api';
 }
