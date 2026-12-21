@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../app/theme.dart';
+import '../../services/api_service.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key, this.onAreaSelected});
@@ -16,20 +18,91 @@ class _MapScreenState extends State<MapScreen> {
   final TransformationController _mapTransform = TransformationController();
   String? _transformedMap;
 
-  final List<_MapInfo> _maps = const [
+  // Keep bundled images as an offline fallback while the API is unavailable.
+  List<_MapInfo> _maps = const [
     _MapInfo(
       name: 'Wuling',
+      region: 'Wuling',
       subtitle: 'Wuling Exploration Map',
       assetPath: 'assets/maps/wuling.jpg',
       areas: ['Main PAC', 'Sub PAC'],
     ),
     _MapInfo(
       name: 'Valley - IV',
+      region: 'Valley - IV',
       subtitle: 'Valley IV Exploration Map',
       assetPath: 'assets/maps/valley.jpg',
       areas: ['Main PAC', 'Sub PAC'],
     ),
   ];
+
+  bool _isLoading = true;
+  String? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMaps();
+  }
+
+  Future<void> _loadMaps() async {
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
+    }
+
+    try {
+      final remoteMaps = await ApiService.fetchMaps();
+      if (!mounted) return;
+
+      if (remoteMaps.isEmpty) {
+        setState(() {
+          _isLoading = false;
+          _loadError = 'No active maps are available from the server.';
+        });
+        return;
+      }
+
+      setState(() {
+        _maps = remoteMaps.map((map) {
+          // Keep the region label expected by the existing Tracker filters.
+          final trackerRegion = map.region.toLowerCase().replaceAll(' ', '') == 'valleyiv'
+              ? 'Valley - IV'
+              : map.region;
+          return _MapInfo(
+            name: map.name,
+            region: trackerRegion.isEmpty ? map.name : trackerRegion,
+            subtitle: map.description,
+            imageUrl: map.imageUrl,
+            assetPath: _fallbackAssetFor(map.name),
+            areas: const ['Main PAC', 'Sub PAC'],
+          );
+        }).toList(growable: false);
+        _isLoading = false;
+        _loadError = null;
+        if (_selectedMap != null &&
+            !_maps.any((map) => map.name == _selectedMap)) {
+          _selectedMap = null;
+          _transformedMap = null;
+        }
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = 'Could not load maps from the server. Showing saved map images.';
+      });
+    }
+  }
+
+  String? _fallbackAssetFor(String name) {
+    final normalized = name.toLowerCase();
+    if (normalized.contains('wuling')) return 'assets/maps/wuling.jpg';
+    if (normalized.contains('valley')) return 'assets/maps/valley.jpg';
+    return null;
+  }
 
   @override
   void dispose() {
@@ -59,6 +132,14 @@ class _MapScreenState extends State<MapScreen> {
                 }),
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
+        actions: [
+          if (_selectedMap == null)
+            IconButton(
+              tooltip: 'Refresh maps',
+              onPressed: _isLoading ? null : _loadMaps,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+        ],
       ),
       body: selected == null ? _buildMapSelection() : _buildMapDetail(selected),
     );
@@ -77,6 +158,36 @@ class _MapScreenState extends State<MapScreen> {
           'Choose a region to view its map and available areas.',
           style: TextStyle(color: Colors.white.withValues(alpha: 0.62)),
         ),
+        if (_isLoading) ...[
+          const SizedBox(height: 14),
+          const LinearProgressIndicator(minHeight: 2),
+        ],
+        if (_loadError != null) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: EFBSTheme.surface,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.cloud_off_rounded, color: Color(0xFFF2C94C), size: 18),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    _loadError!,
+                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _isLoading ? null : _loadMaps,
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 22),
         ..._maps.map(
           (map) => Padding(
@@ -95,9 +206,8 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Widget _buildMapDetail(_MapInfo map) {
-    final isWuling = map.name == 'Wuling';
-    // Coordinates are normalized to the square source image (0.0 - 1.0).
-    // Adjust these marker positions to match the PAC dots in the supplied maps.
+    final isWuling = map.region == 'Wuling';
+    // Marker positions remain local and normalized to the source image.
     final markers = isWuling
         ? const [
             (0.49, 0.145, 'Main PAC'),
@@ -149,20 +259,7 @@ class _MapScreenState extends State<MapScreen> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    map.assetPath,
-                    fit: BoxFit.fill,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      color: const Color(0xFF252D2B),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        'Map image not found. Check: ${map.assetPath}',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                    ),
-                  ),
+                  _mapImage(map, fit: BoxFit.fill),
                   for (var i = 0; i < markers.length; i++)
                     _AreaMarker(
                       name: markers[i].$3,
@@ -171,7 +268,7 @@ class _MapScreenState extends State<MapScreen> {
                       left: markers[i].$1,
                       top: markers[i].$2,
                       mapSize: mapSize,
-                      onTap: () => widget.onAreaSelected?.call(map.name, markers[i].$3),
+                      onTap: () => widget.onAreaSelected?.call(map.region, markers[i].$3),
                     ),
                 ],
               ),
@@ -181,19 +278,61 @@ class _MapScreenState extends State<MapScreen> {
       },
     );
   }
+
+  Widget _mapImage(_MapInfo map, {required BoxFit fit}) {
+    if (map.imageUrl != null && map.imageUrl!.isNotEmpty) {
+      return Image.network(
+        map.imageUrl!,
+        fit: fit,
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+          return Container(
+            color: const Color(0xFF252D2B),
+            alignment: Alignment.center,
+            child: const CircularProgressIndicator(strokeWidth: 2),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) => _assetMapImage(map, fit: fit),
+      );
+    }
+    return _assetMapImage(map, fit: fit);
+  }
+
+  Widget _assetMapImage(_MapInfo map, {required BoxFit fit}) {
+    if (map.assetPath == null) {
+      return Container(
+        color: const Color(0xFF252D2B),
+        alignment: Alignment.center,
+        child: const Icon(Icons.map_rounded, color: Colors.white54, size: 42),
+      );
+    }
+    return Image.asset(
+      map.assetPath!,
+      fit: fit,
+      errorBuilder: (context, error, stackTrace) => Container(
+        color: const Color(0xFF252D2B),
+        alignment: Alignment.center,
+        child: const Icon(Icons.map_rounded, color: Colors.white54, size: 42),
+      ),
+    );
+  }
 }
 
 class _MapInfo {
   const _MapInfo({
     required this.name,
+    required this.region,
     required this.subtitle,
-    required this.assetPath,
     required this.areas,
+    this.imageUrl,
+    this.assetPath,
   });
 
   final String name;
+  final String region;
   final String subtitle;
-  final String assetPath;
+  final String? imageUrl;
+  final String? assetPath;
   final List<String> areas;
 }
 
@@ -217,15 +356,7 @@ class _MapCard extends StatelessWidget {
             SizedBox(
               height: 164,
               width: double.infinity,
-              child: Image.asset(
-                map.assetPath,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  color: const Color(0xFF252D2B),
-                  alignment: Alignment.center,
-                  child: const Icon(Icons.map_rounded, color: Colors.white54, size: 42),
-                ),
-              ),
+              child: _cardImage(),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -260,6 +391,36 @@ class _MapCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _cardImage() {
+    if (map.imageUrl != null && map.imageUrl!.isNotEmpty) {
+      return Image.network(
+        map.imageUrl!,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => _assetCardImage(),
+      );
+    }
+    return _assetCardImage();
+  }
+
+  Widget _assetCardImage() {
+    if (map.assetPath == null) {
+      return Container(
+        color: const Color(0xFF252D2B),
+        alignment: Alignment.center,
+        child: const Icon(Icons.map_rounded, color: Colors.white54, size: 42),
+      );
+    }
+    return Image.asset(
+      map.assetPath!,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => Container(
+        color: const Color(0xFF252D2B),
+        alignment: Alignment.center,
+        child: const Icon(Icons.map_rounded, color: Colors.white54, size: 42),
       ),
     );
   }
