@@ -68,8 +68,8 @@ class FactoryItemDetailScreen extends StatelessWidget {
     final minY = nodes.map((n) => _number(n['position_y'])).reduce((a,b) => a < b ? a : b);
     final maxX = nodes.map((n) => _number(n['position_x'])).reduce((a,b) => a > b ? a : b);
     final maxY = nodes.map((n) => _number(n['position_y'])).reduce((a,b) => a > b ? a : b);
-    final width = (maxX - minX + 220).clamp(260.0, 3000.0);
-    final height = (maxY - minY + 120).clamp(160.0, 3000.0);
+    final width = (maxX - minX + 220).clamp(260.0, 3000.0).toDouble();
+    final height = (maxY - minY + 120).clamp(160.0, 3000.0).toDouble();
     return Container(
       height: 360, decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(14)),
       clipBehavior: Clip.antiAlias,
