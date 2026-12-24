@@ -105,7 +105,7 @@ class FactoryItemDetailScreen extends StatelessWidget {
     );
   }
 
-  static double _number(dynamic value) => value is num ? value.toDouble() : double.tryParse(value?.toString() ?? '') ?? 0;
+  static double _number(dynamic value) => double.tryParse(value?.toString() ?? '') ?? 0;
 
   Widget _informationPanel() => Container(
     padding: const EdgeInsets.all(15),
@@ -149,5 +149,5 @@ class _TreeLines extends CustomPainter {
   bool shouldRepaint(covariant _TreeLines oldDelegate) => true;
 }
 class _TreeValue {
-  static double num(dynamic v) => v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '') ?? 0;
+  static double num(dynamic v) => double.tryParse(v?.toString() ?? '') ?? 0;
 }
