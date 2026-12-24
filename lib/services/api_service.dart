@@ -6,6 +6,24 @@ import 'package:http/http.dart' as http;
 import '../screens/factory_db/factory_db_screen.dart';
 import 'api_config.dart';
 
+class FactoryMap {
+  const FactoryMap({
+    required this.id,
+    required this.name,
+    required this.region,
+    required this.description,
+    required this.sortOrder,
+    this.imageUrl,
+  });
+
+  final int id;
+  final String name;
+  final String region;
+  final String description;
+  final String? imageUrl;
+  final int sortOrder;
+}
+
 class ApiService {
   ApiService._();
 
