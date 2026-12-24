@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../app/theme.dart';
+import '../../services/api_config.dart';
 import 'factory_db_screen.dart';
 
 class FactoryItemDetailScreen extends StatelessWidget {
@@ -89,17 +90,34 @@ class FactoryItemDetailScreen extends StatelessWidget {
   }
 
   Widget _nodeCard(Map<String, dynamic> node) {
-    final machine = node['type'] == 'machine';
-    final label = (node['label'] ?? 'Unnamed node').toString();
+    final linkedItem = node['item'] is Map<String, dynamic>
+        ? node['item'] as Map<String, dynamic>
+        : <String, dynamic>{};
+    final label = (linkedItem['name'] ?? node['label'] ?? 'Unnamed item').toString();
+    final rawImage = (linkedItem['image'] ?? '').toString();
+    final imageUrl = rawImage.startsWith('http')
+        ? rawImage
+        : rawImage.isNotEmpty
+            ? Uri.parse(ApiConfig.baseUrl).resolve(rawImage).toString()
+            : null;
     return Container(width: 180, padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(color: _raised, borderRadius: BorderRadius.circular(10), border: Border.all(color: machine ? Colors.lightBlueAccent.withValues(alpha: .65) : _accent.withValues(alpha: .6))),
+      decoration: BoxDecoration(color: _raised, borderRadius: BorderRadius.circular(10), border: Border.all(color: _accent.withValues(alpha: .6))),
       child: Row(children: [
-        Icon(machine ? Icons.precision_manufacturing_outlined : Icons.inventory_2_outlined, color: machine ? Colors.lightBlueAccent : _accent, size: 20),
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(7)),
+          clipBehavior: Clip.antiAlias,
+          child: imageUrl == null
+              ? const Icon(Icons.inventory_2_outlined, color: _accent, size: 20)
+              : Image.network(imageUrl, fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.inventory_2_outlined, color: _accent, size: 20)),
+        ),
         const SizedBox(width: 8),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(machine ? 'MACHINE' : 'MATERIAL', style: TextStyle(color: _muted, fontSize: 8, fontWeight: FontWeight.bold)),
+          Text('ITEM / MATERIAL', style: TextStyle(color: _muted, fontSize: 8, fontWeight: FontWeight.bold)),
           Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: EFBSTheme.primaryText, fontSize: 11, fontWeight: FontWeight.w800)),
-          if (!machine) Text('×${node['amount'] ?? 1}', style: const TextStyle(color: _accent, fontSize: 9)),
+          Text('×${node['amount'] ?? 1}', style: const TextStyle(color: _accent, fontSize: 9)),
         ])),
       ]),
     );
