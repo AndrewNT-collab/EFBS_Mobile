@@ -78,11 +78,13 @@ class ApiService {
       'production' => Icons.precision_manufacturing_outlined,
       _ => Icons.diamond_outlined,
     };
+
     final producedBy = json['produced_by'] is Map<String, dynamic>
         ? json['produced_by'] as Map<String, dynamic>
         : <String, dynamic>{};
-    final rawNodes = producedBy['nodes'];
-    final rawEdges = producedBy['edges'];
+    final rawNodes = json['tree_nodes'] ?? producedBy['nodes'];
+    final rawEdges = json['tree_edges'] ?? producedBy['edges'];
+
     return FactoryItem(
       name: _string(json['name']).isEmpty ? 'Unnamed item' : _string(json['name']),
       category: category.isEmpty ? 'Other' : category,
@@ -105,17 +107,7 @@ class ApiService {
       case 'final_product': return 'Product';
       case '': return 'Other';
       default:
-        return normalized.split(RegExp(r'[_\s-]+')).where((part) => part.isNotEmpty).map((part) => part[0].toUpperCase() + part.substring(1)).join(' ');
+        return normalized.split(RegExp(r'[_\\s-]+')).where((part) => part.isNotEmpty).map((part) => part[0].toUpperCase() + part.substring(1)).join(' ');
     }
   }
-}
-
-class FactoryMap {
-  const FactoryMap({required this.id, required this.name, required this.region, required this.description, required this.imageUrl, required this.sortOrder});
-  final int id;
-  final String name;
-  final String region;
-  final String description;
-  final String? imageUrl;
-  final int sortOrder;
 }
