@@ -110,7 +110,21 @@ class ApiService {
       source: _string(json['source']).isEmpty ? 'Endfield Blueprint System' : _string(json['source']),
       fallbackIcon: icon,
       imageUrl: image.isEmpty ? null : _resolveImageUrl(image),
-      blueprintNodes: rawNodes is List ? rawNodes.whereType<Map<String, dynamic>>().toList(growable: false) : const [],
+      blueprintNodes: rawNodes is List
+          ? rawNodes.whereType<Map<String, dynamic>>().map((node) {
+              final normalizedNode = Map<String, dynamic>.from(node);
+              final linkedItem = normalizedNode['item'];
+              if (linkedItem is Map<String, dynamic>) {
+                final normalizedItem = Map<String, dynamic>.from(linkedItem);
+                final nodeImage = _string(normalizedItem['image']);
+                if (nodeImage.isNotEmpty) {
+                  normalizedItem['image'] = _resolveImageUrl(nodeImage);
+                }
+                normalizedNode['item'] = normalizedItem;
+              }
+              return normalizedNode;
+            }).toList(growable: false)
+          : const [],
       blueprintEdges: rawEdges is List ? rawEdges.whereType<Map<String, dynamic>>().toList(growable: false) : const [],
     );
   }
