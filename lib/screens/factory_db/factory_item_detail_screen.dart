@@ -111,7 +111,7 @@ class FactoryItemDetailScreen extends StatelessWidget {
           child: imageUrl == null
               ? const Icon(Icons.inventory_2_outlined, color: _accent, size: 20)
               : Image.network(imageUrl, fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.inventory_2_outlined, color: _accent, size: 20)),
+                  errorBuilder: (_, _, _) => const Icon(Icons.inventory_2_outlined, color: _accent, size: 20)),
         ),
         const SizedBox(width: 8),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
